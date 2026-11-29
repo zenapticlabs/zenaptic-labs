@@ -1,0 +1,29 @@
+---
+import { plans } from "../data/plans.js";
+---
+
+<section class="section band" id="plans" aria-labelledby="plans-heading">
+  <div class="shell">
+    <span class="mono eyebrow">HOW THE WORK IS PACED</span>
+    <h2 class="heading" id="plans-heading">Ways to work together.</h2>
+    <p class="lede">Same team either way. The difference is pace.</p>
+    <p class="price-note mono">PRICES NOT PUBLISHED.</p>
+    <div class="plans">
+      {plans.map((plan) => (
+        <article class="plan">
+          <div class="plan-top">
+            <img src={plan.icon} data-dark={plan.darkIcon} alt="" width="96" height="96" />
+            <h3>{plan.title}</h3>
+          </div>
+          {plan.features.map(([label, response]) => (
+            <details>
+              <summary>{label}</summary>
+              <p>{response}</p>
+            </details>
+          ))}
+          <a class="plan-cta" href="#contact">Talk to us about this pace →</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

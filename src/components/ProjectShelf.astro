@@ -1,0 +1,74 @@
+---
+import { caseStudies } from "../data/caseStudies.js";
+import { buildHomepageProjects, homepageRooms } from "../data/homepage.js";
+
+const projects = buildHomepageProjects(caseStudies);
+---
+
+<section class="section" id="work" aria-labelledby="work-heading">
+  <div class="shell">
+    <div class="work-head">
+      <div>
+        <span class="mono eyebrow">FILED WORK / OPEN WHEN IT IS OPEN</span>
+        <h2 class="heading" id="work-heading">Evidence before adjectives.</h2>
+        <p class="lede">Custom tools, grouped by what they do, labelled honestly and without pretending every project is public.</p>
+      </div>
+      <aside class="margin-note mono">THE SHELF IS BROWSABLE.<br />NO AUTO-ADVANCE.<br />NO PROJECT HIDES OFF SCREEN.</aside>
+    </div>
+
+    {homepageRooms.map((room) => {
+      const roomProjects = projects.filter((project) => project.room === room.name);
+      const roomId = `room-${room.name.toLowerCase().replaceAll(/[^a-z]+/g, "-")}`;
+      return (
+        <section
+          class:list={["room", room.className]}
+          style={`--wash:${room.wash}`}
+          aria-labelledby={roomId}
+        >
+          <div class="room-top">
+            <div>
+              <span class="mono eyebrow">ROOM / {room.name.toUpperCase()}</span>
+              <h3 class="room-title" id={roomId}>{room.name}</h3>
+            </div>
+            <p class="room-desc">{room.description}</p>
+          </div>
+          <div class="projects">
+            {roomProjects.map((project) => (
+              <article class:list={["project", { "text-exhibit": project.textOnly }]} id={project.id}>
+                {!project.textOnly && (
+                  <img
+                    class="cover"
+                    src={project.cover}
+                    alt={`${project.title} project cover`}
+                    width="1000"
+                    height="750"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div class="project-body">
+                  <div class="status-line">
+                    {project.statuses.map((status) => (
+                      <span class:list={["status", { open: status === "OPEN ↗" }]}>{status}</span>
+                    ))}
+                  </div>
+                  <h4>{project.title}</h4>
+                  {project.client && <p class="project-client">{project.client}</p>}
+                  <p>{project.caption}</p>
+                  {project.note && <p class="mono project-note">{project.note}</p>}
+                  <div class="project-footer">
+                    {project.href ? (
+                      <a class="project-link" href={project.href} target="_blank" rel="noreferrer">Open live project ↗</a>
+                    ) : (
+                      <span class="mono not-public">NOT PUBLIC</span>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</section>

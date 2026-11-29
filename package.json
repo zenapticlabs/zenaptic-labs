@@ -5,28 +5,22 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "python3 test/site-acceptance.py",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^9.2.1",
     "@astrojs/react": "^4.2.0",
     "@astrojs/sitemap": "^3.4.0",
     "@astrojs/vercel": "^8.1.4",
-    "@gsap/react": "^2.1.2",
     "@tailwindcss/vite": "^4.0.7",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "astro": "^5.2.4",
-    "gsap": "^3.13.0",
-    "motion": "^12.7.4",
     "nodemailer": "^6.9.8",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-toastify": "^11.0.5",
-    "react-use-measure": "^2.1.7",
-    "tailwind-merge": "^3.0.1",
-    "tailwindcss": "^4.0.7",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss": "^4.0.7"
   }
 }
