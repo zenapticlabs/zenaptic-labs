@@ -1,58 +1,115 @@
 ---
-import Footer from "../components/Footer";
-import Header from "../components/Header.astro";
-import { ToastContainer } from "react-toastify";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import "../styles/global.css";
+
+const identity = "We build custom tools that cut admin work for all businesses.";
+const support = "If your team re-types it, reconciles it, chases it or emails it every week, we build the tool that does it instead.";
+const {
+  title = `Zenaptic Labs | ${identity}`,
+  description = `${identity} ${support}`,
+  image = "/assets/og-home.png",
+  isHome = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
-    <meta name="generator" content={Astro.generator} />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      href="/fonts/urbanist-latin-variable.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <title>ZenapticLabs</title>
-   
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAFAF8" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/urbanist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-500.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Zenaptic Labs" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem("zenaptic-theme");
+        const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = savedTheme || preferredTheme;
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
   </head>
-  <body class="scroll-smooth">
-    <Header />
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <SiteHeader isHome={isHome} />
     <slot />
-    <Footer client:load />
-    <ToastContainer
-      position="top-right"
-      autoClose={3000}
-      hideProgressBar={false}
-      newestOnTop={false}
-      closeOnClick
-      rtl={false}
-      pauseOnFocusLoss
-      draggable
-      pauseOnHover
-      theme="light" 
-      client:only/>
+    <SiteFooter isHome={isHome} />
+    <script>
+      const root = document.documentElement;
+      const themeToggle = document.querySelector("#themeToggle");
+      const pauseMotion = document.querySelector("#pauseMotion");
+      const drawer = document.querySelector("#mobileDrawer");
+      const menuToggle = document.querySelector("#menuToggle");
+      const menuClose = document.querySelector("#menuClose");
+
+      const swapThemeAssets = (theme) => {
+        const dark = theme === "dark";
+        document.querySelectorAll("[data-dark]").forEach((image) => {
+          if (!(image instanceof HTMLImageElement)) return;
+          const light = image.dataset.light || image.getAttribute("src") || "";
+          image.dataset.light = light;
+          image.src = dark ? image.dataset.dark || light : light;
+        });
+      };
+
+      const setTheme = (theme) => {
+        root.dataset.theme = theme;
+        const dark = theme === "dark";
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#080808" : "#FAFAF8");
+        themeToggle?.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} theme`);
+        if (themeToggle) themeToggle.textContent = dark ? "◑" : "◐";
+        swapThemeAssets(theme);
+        localStorage.setItem("zenaptic-theme", theme);
+      };
+
+      themeToggle?.addEventListener("click", () => {
+        setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+      });
+
+      pauseMotion?.addEventListener("click", () => {
+        const paused = document.body.classList.toggle("paused");
+        pauseMotion.setAttribute("aria-pressed", String(paused));
+        pauseMotion.textContent = paused ? "Resume motion" : "Pause motion";
+      });
+
+      const setDrawer = (open) => {
+        if (!(drawer instanceof HTMLElement) || !(menuToggle instanceof HTMLElement)) return;
+        drawer.hidden = !open;
+        menuToggle.setAttribute("aria-expanded", String(open));
+        document.body.classList.toggle("drawer-open", open);
+        if (open) menuClose?.focus();
+        else menuToggle.focus();
+      };
+
+      menuToggle?.addEventListener("click", () => setDrawer(drawer?.hasAttribute("hidden") ?? true));
+      menuClose?.addEventListener("click", () => setDrawer(false));
+      drawer?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setDrawer(false)));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && drawer instanceof HTMLElement && !drawer.hidden) setDrawer(false);
+      });
+
+      setTheme(root.dataset.theme || "light");
+    </script>
   </body>
 </html>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    font-family: "Figtree", sans-serif;
-  }
-</style>

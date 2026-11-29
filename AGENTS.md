@@ -23,22 +23,35 @@ Vercel project carries the same names for the **production** target only, alongs
 `DOPPLER_*` markers (Doppler sync), so the contact form cannot send from preview deployments. Values
 never enter the repo.
 
-## Showcase content
+## Homepage structure
 
-- The homepage "Real-World Solutions" section, the solutions slider and the Service page strip render
-  `src/data/caseStudies.js`. It lists exactly the projects in `studio/gtm/public-portfolio.md` (20 as of
-  2026-11-26), the same set and order as the Upwork agency and freelancer portfolios.
+- `src/pages/index.astro` composes the reviewed homepage in this order: hero, company strip, evidence
+  shelf, before/after record, handoff patterns, project process and privacy position, founder, plans,
+  and contact form. Section components live in `src/components/`; shared site chrome is
+  `SiteHeader.astro` / `SiteFooter.astro` through `src/layouts/Layout.astro`.
+- The homepage evidence shelf always reads `src/data/caseStudies.js`. `src/data/homepage.js` supplies
+  only presentation metadata and the four reviewed rooms; it must not duplicate or rewrite project
+  captions. The file lists exactly the projects in `studio/gtm/public-portfolio.md` (20 as of
+  2026-11-26), the same set as the Upwork agency and freelancer portfolios.
 - Card images are `public/assets/case-studies/<slug>.webp`, exported from the covers in
   `studio/gtm/project-covers-2026-11-20/` (Sortle and Waybill from `studio/gtm/upwork-covers-2026-11-19/`),
   the same files uploaded to Upwork. Covers show the product in use, never a landing or login page.
   Personal data is covered with solid bars, never blurred.
 - Descriptions, links and metrics come only from `studio/gtm/website-showcase-2026-11-20/manifest.md`;
-  only Sung-confirmed metrics appear.
+  only Sung-confirmed metrics appear. The before/after record and role-attributed comments use only
+  the reviewed copy in `studio/gtm/website-merged-design-2026-11-26/merged/`.
 - The logo strip shows Microsoft, AWS, Bayer, and PFU America as text with the caption "Companies we've done work for"; no channel wording (Sung, 2026-11-26). Prices and plans change only with Sung.
+- `/Service` is permanently superseded and returns a 301 redirect to `/`; do not restore a second
+  service-detail surface.
+- The contact form is the public contact channel. It posts the existing payload to `src/pages/api/route.js`;
+  browser tests intercept that request and must never exercise real SMTP.
+- Urbanist and IBM Plex Mono are self-hosted under `public/fonts/` with their OFL license files. Do not
+  add third-party font requests.
 
 ## Verification
 
-`studio/doctrine/qa-gate.md` applies: drive a production build in your own headless browser at
-1440×900 and 390×844, light and dark, compare against `master`, and capture screenshots. Watch
-layout shift on `/Service`: `ServiceDetails` resolves its body from `localStorage` after hydration,
-and the lower content is held until it does (commit `cda8ada`).
+`studio/doctrine/qa-gate.md` applies: drive a production build in your own isolated headless browser at
+1440×900 and 390×844, light and dark, and capture screenshots. Verify the homepage plus `/privacy` and
+`/terms`, the `/Service` 301, the form success/error/loading states without SMTP, the keyboard-closeable
+mobile drawer, theme persistence, motion pause/reduced-motion behavior, no 390px horizontal overflow,
+and CLS at or below 0.05.
