@@ -7,6 +7,7 @@ import {
   homepageRooms,
 } from "../src/data/homepage.js";
 import { plans } from "../src/data/plans.js";
+import { includeInSitemap } from "../astro.config.mjs";
 
 test("homepage rooms contain every case study once without changing its caption", () => {
   const projects = buildHomepageProjects(caseStudies);
@@ -36,7 +37,7 @@ test("homepage rooms contain every case study once without changing its caption"
   }
 });
 
-test("the evidence shelf keeps the reviewed room order", () => {
+test("the evidence shelf keeps the reviewed room order and room washes", () => {
   const projects = buildHomepageProjects(caseStudies);
   const titlesByRoom = Object.fromEntries(
     homepageRooms.map((room) => [
@@ -45,6 +46,11 @@ test("the evidence shelf keeps the reviewed room order", () => {
         .filter((project) => project.room === room.name)
         .map((project) => project.title),
     ]),
+  );
+
+  assert.equal(
+    homepageRooms.find((room) => room.name === "Data, document & workflow systems")?.wash,
+    "#e7eee9",
   );
 
   assert.deepEqual(titlesByRoom, {
@@ -72,6 +78,12 @@ test("the evidence shelf keeps the reviewed room order", () => {
       "Waybill: Daily Routing Puzzle",
     ],
   });
+});
+
+test("the sitemap omits the permanently redirected Service route", () => {
+  assert.equal(includeInSitemap("https://www.zenapticlabs.com/Service/"), false);
+  assert.equal(includeInSitemap("https://www.zenapticlabs.com/service"), false);
+  assert.equal(includeInSitemap("https://www.zenapticlabs.com/privacy/"), true);
 });
 
 test("plans remain byte-for-byte equivalent to origin master", () => {

@@ -39,7 +39,7 @@ never enter the repo.
   Personal data is covered with solid bars, never blurred.
 - Descriptions, links and metrics come only from `studio/gtm/website-showcase-2026-11-20/manifest.md`;
   only Sung-confirmed metrics appear. The before/after record and role-attributed comments use only
-  the reviewed copy in `studio/gtm/website-merged-design-2026-11-26/merged-v3-identity/`.
+  the reviewed copy in `studio/gtm/website-merged-design-2026-11-26/merged/`.
 - The logo strip shows Microsoft, AWS, Bayer, and PFU America as text with the caption "Companies we've done work for"; no channel wording (Sung, 2026-11-26). Prices and plans change only with Sung.
 - `/Service` is permanently superseded and returns a 301 redirect to `/`; do not restore a second
   service-detail surface.

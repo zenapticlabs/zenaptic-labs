@@ -99,7 +99,7 @@ export const homepageRooms = [
   {
     name: "Data, document & workflow systems",
     description: "Documents, pipelines, integrations and reporting underneath the product.",
-    wash: "#e9f0fd",
+    wash: "#e7eee9",
   },
   {
     name: "Products published under our own name",

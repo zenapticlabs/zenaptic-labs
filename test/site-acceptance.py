@@ -92,6 +92,37 @@ class SiteAcceptance(unittest.TestCase):
         page = context.new_page()
         return context, page
 
+    def test_a_cold_load_cls_stays_within_the_site_floor(self) -> None:
+        for path in ("/", "/privacy", "/terms"):
+            for theme in ("light", "dark"):
+                browser = self.playwright.chromium.launch(
+                    headless=True,
+                    executable_path="/usr/bin/google-chrome",
+                )
+                context = browser.new_context(viewport={"width": 1440, "height": 900})
+                context.add_init_script(
+                    f"""
+                    localStorage.setItem("zenaptic-theme", {json.dumps(theme)});
+                    window.__cls = 0;
+                    new PerformanceObserver((list) => {{
+                      for (const entry of list.getEntries()) {{
+                        if (!entry.hadRecentInput) window.__cls += entry.value;
+                      }}
+                    }}).observe({{ type: "layout-shift", buffered: true }});
+                    """
+                )
+                page = context.new_page()
+                page.goto(self.base_url + path, wait_until="networkidle")
+                page.wait_for_function("document.fonts.status === 'loaded'")
+                page.wait_for_timeout(500)
+                self.assertLessEqual(
+                    page.evaluate("window.__cls || 0"),
+                    0.05,
+                    f"{path} {theme} exceeded the CLS floor",
+                )
+                context.close()
+                browser.close()
+
     def test_homepage_identity_content_and_metadata(self) -> None:
         context, page = self.new_page()
         requests: list[str] = []
@@ -115,6 +146,33 @@ class SiteAcceptance(unittest.TestCase):
             ["Microsoft", "AWS", "Bayer", "PFU America"],
         )
         self.assertEqual(page.locator(".case-pair").count(), 7)
+        tlc_pair = page.locator('.case-pair:has(a[href="#tlc"])')
+        self.assertIn(
+            "Duplicate bill-of-lading numbers are caught before they are created.",
+            tlc_pair.inner_text(),
+        )
+        self.assertNotIn("37 duplicate", tlc_pair.inner_text())
+
+        retrolux_pair = page.locator('.case-pair:has(a[href="#retrolux"])')
+        self.assertEqual(retrolux_pair.locator(".case-copy p").count(), 1)
+        self.assertEqual(retrolux_pair.locator(".case-label").inner_text(), "AFTER")
+        self.assertNotIn("Before state not recorded", retrolux_pair.inner_text())
+
+        data_room = page.locator(
+            ".room",
+            has=page.get_by_role("heading", name="Data, document & workflow systems", exact=True),
+        )
+        self.assertEqual(
+            data_room.evaluate("element => getComputedStyle(element).backgroundColor"),
+            "rgb(231, 238, 233)",
+        )
+        self.assertIn(
+            "underline",
+            page.locator("a.case-title").first.evaluate(
+                "element => getComputedStyle(element).textDecorationLine",
+            ),
+        )
+
         self.assertEqual(page.locator(".case-quotes blockquote").count(), 2)
         self.assertEqual(page.locator(".founder-name").inner_text(), "Sung-Hyun Kang")
         self.assertIn("10+ years as an engineer at Microsoft, GE Healthcare, Bayer and PFU America", page.locator("#founder").inner_text())
@@ -136,6 +194,12 @@ class SiteAcceptance(unittest.TestCase):
         page.locator("#themeToggle").click()
         self.assertEqual(page.locator("html").get_attribute("data-theme"), "dark")
         self.assertEqual(page.evaluate("localStorage.getItem('zenaptic-theme')"), "dark")
+        self.assertEqual(
+            page.locator("#themeToggle").evaluate(
+                "element => getComputedStyle(element).borderTopColor",
+            ),
+            "rgb(255, 125, 18)",
+        )
 
         node = page.locator(".node")
         self.assertEqual(node.evaluate("element => getComputedStyle(element).animationPlayState"), "running")
