@@ -119,4 +119,10 @@ export const caseStudies = [
       "A secure client portal that gives law firms and marketing vendors the same live Power BI reporting the client's own team uses, scoped to only their own leads.",
     caseStudy: "/assets/case-studies/aperio.webp",
   },
+  {
+    heading: "ZorroDMS",
+    subHeading:
+      "Document control for food plants: versioned SOPs and forms, a form library shared out to each facility, and a daily list of what is due or late, in place of paper binders.",
+    caseStudy: "/assets/case-studies/zorrodms.webp",
+  },
 ];
