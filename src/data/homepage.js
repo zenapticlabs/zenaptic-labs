@@ -12,12 +12,11 @@ const projectPresentation = {
   "MRP Renovation": { room: "Web & mobile products", statuses: ["CLIENT PROJECT"] },
   TLC: {
     room: "Web & mobile products",
-    statuses: ["TEXT-ONLY", "CLIENT PROJECT"],
-    textOnly: true,
-    note: "Text-only because product screens hold driver pickup and delivery addresses.",
+    statuses: ["TEST DATA", "CLIENT PROJECT"],
+    note: "Shown with synthetic test data only; real screens hold driver pickup and delivery addresses.",
   },
   DentalCaravan: { room: "Web & mobile products", statuses: ["REDACTED", "CLIENT PROJECT"] },
-  Advocus: { room: "Web & mobile products", statuses: ["LOGO ONLY", "CLIENT PROJECT"] },
+  Advocus: { room: "Web & mobile products", statuses: ["REDACTED", "CLIENT PROJECT"] },
   Washbuddy: { room: "Web & mobile products", statuses: ["CLIENT PROJECT"] },
   "AI-Driven Expense Processing": {
     room: "Data, document & workflow systems",
