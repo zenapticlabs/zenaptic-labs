@@ -33,7 +33,7 @@ const tones = ["paper", "ink", "orange", "paper", "ink"];
               </ul>
             </div>
 
-            <div class="case-card-results" aria-label={`${study.client} results`}>
+            <div class="case-card-results" role="group" aria-label={`${study.client} results`}>
               {study.results.map((result) => (
                 <div class="case-result">
                   <strong>{result.big}</strong>

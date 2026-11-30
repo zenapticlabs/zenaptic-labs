@@ -9,6 +9,8 @@ const {
   title = `Zenaptic Labs | ${identity}`,
   description = `${identity} ${support}`,
   image = "/assets/og-home.png",
+  imageWidth = 1200,
+  imageHeight = 630,
   ogType = "website",
   isHome = false,
 } = Astro.props;
@@ -33,8 +35,8 @@ const socialImage = new URL(image, Astro.site);
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content={imageWidth} />
+    <meta property="og:image:height" content={imageHeight} />
     <meta property="og:site_name" content="Zenaptic Labs" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />

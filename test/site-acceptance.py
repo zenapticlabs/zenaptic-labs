@@ -157,6 +157,11 @@ class SiteAcceptance(unittest.TestCase):
         )
         self.assertEqual(page.locator(".case-study-screen img").count(), 4)
         self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+        result_groups = page.locator(".case-card-results")
+        self.assertEqual(result_groups.count(), len(CASE_STUDIES))
+        for index, study in enumerate(CASE_STUDIES):
+            self.assertEqual(result_groups.nth(index).get_attribute("role"), "group")
+            self.assertEqual(result_groups.nth(index).get_attribute("aria-label"), f"{study['client']} results")
         self.assertEqual(page.locator(".status, .status-line, .project-link, .not-public").count(), 0)
         self.assertEqual(page.locator('main a[href^="http://"], main a[href^="https://"]').count(), 0)
         self.assertEqual(page.locator('header nav a[href="#case-studies"], #mobileDrawer nav a[href="#case-studies"]').count(), 2)
@@ -200,6 +205,16 @@ class SiteAcceptance(unittest.TestCase):
             self.assertEqual(page.locator('meta[property="og:title"]').get_attribute("content"), f"{study['client']} case study | Zenaptic Labs")
             self.assertEqual(page.locator('meta[property="og:description"]').get_attribute("content"), study["outcome"])
             self.assertEqual(page.locator('meta[property="og:type"]').get_attribute("content"), "article")
+            expected_social_width = study["imageWidth"] or 1200
+            expected_social_height = study["imageHeight"] or 630
+            self.assertEqual(
+                page.locator('meta[property="og:image:width"]').get_attribute("content"),
+                str(expected_social_width),
+            )
+            self.assertEqual(
+                page.locator('meta[property="og:image:height"]').get_attribute("content"),
+                str(expected_social_height),
+            )
             self.assertEqual(page.locator(".case-detail-built li").count(), len(study["built"]))
             self.assertEqual(page.locator(".case-detail-results .case-result").count(), len(study["results"]))
             self.assertEqual(page.locator('.case-back-link[href="/#case-studies"]').count(), 1)

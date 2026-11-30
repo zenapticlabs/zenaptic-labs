@@ -15,9 +15,18 @@ export function getStaticPaths() {
 const { study } = Astro.props;
 const title = `${study.client} case study | Zenaptic Labs`;
 const socialImage = study.image || "/assets/og-home.png";
+const socialImageWidth = study.imageWidth || 1200;
+const socialImageHeight = study.imageHeight || 630;
 ---
 
-<Layout title={title} description={study.outcome} image={socialImage} ogType="article">
+<Layout
+  title={title}
+  description={study.outcome}
+  image={socialImage}
+  imageWidth={socialImageWidth}
+  imageHeight={socialImageHeight}
+  ogType="article"
+>
   <main id="main" class="case-detail">
     <section class="case-detail-hero">
       <div class="shell">
