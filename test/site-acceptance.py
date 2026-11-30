@@ -229,6 +229,58 @@ class SiteAcceptance(unittest.TestCase):
                 self.assertEqual(page.locator(".case-detail-quote").count(), 0)
         context.close()
 
+    def test_retrolux_detail_visual_meets_contrast_floor_in_both_themes(self) -> None:
+        for theme in ("light", "dark"):
+            for width, height in ((1440, 900), (390, 844)):
+                context, page = self.new_page(width, height)
+                context.add_init_script(
+                    f'localStorage.setItem("zenaptic-theme", {json.dumps(theme)});'
+                )
+                page.goto(f"{self.base_url}/case-studies/retrolux", wait_until="networkidle")
+
+                ratios = page.locator(".case-detail-visual.retrolux-visual").evaluate(
+                    r"""panel => {
+                      const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+                      const luminance = value => {
+                        const channels = rgb(value).map(channel => {
+                          const normalized = channel / 255;
+                          return normalized <= 0.04045
+                            ? normalized / 12.92
+                            : ((normalized + 0.055) / 1.055) ** 2.4;
+                        });
+                        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+                      };
+                      const contrast = (foreground, background) => {
+                        const lighter = Math.max(luminance(foreground), luminance(background));
+                        const darker = Math.min(luminance(foreground), luminance(background));
+                        return (lighter + 0.05) / (darker + 0.05);
+                      };
+                      const background = getComputedStyle(panel).backgroundColor;
+                      return {
+                        figure: contrast(
+                          getComputedStyle(panel.querySelector('.retrolux-visual-big')).color,
+                          background,
+                        ),
+                        caption: contrast(
+                          getComputedStyle(panel.querySelector('.retrolux-visual-copy > span:last-child')).color,
+                          background,
+                        ),
+                      };
+                    }"""
+                )
+
+                self.assertGreaterEqual(
+                    ratios["figure"],
+                    3,
+                    f"Retrolux figure failed large-text contrast in {theme} at {width}px",
+                )
+                self.assertGreaterEqual(
+                    ratios["caption"],
+                    4.5,
+                    f"Retrolux caption failed text contrast in {theme} at {width}px",
+                )
+                context.close()
+
     def test_theme_motion_drawer_and_mobile_overflow(self) -> None:
         context, page = self.new_page(390, 844)
         for path in ["/"] + [f"/case-studies/{study['slug']}" for study in CASE_STUDIES]:

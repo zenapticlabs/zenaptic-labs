@@ -162,7 +162,7 @@
     .case-detail-visual { overflow:hidden; border:1px solid var(--rule); border-radius:var(--radius); background:#e7eaf0; box-shadow:var(--shadow); }
     .case-detail-visual img { width:100%; max-height:640px; object-fit:contain; }
     .case-detail-visual .case-image-caption { padding:0 14px 12px; }
-    .case-detail-visual.retrolux-visual { min-height:480px; border-color:#292929; }
+    .case-detail-visual.retrolux-visual { min-height:480px; border-color:#292929; background:#111216; }
     .case-detail-section { padding:100px 0; border-bottom:1px solid var(--rule); }
     .case-detail-section h2,.case-detail-close h2 { max-width:15ch; margin:0; color:var(--strong); font-size:clamp(34px,4.4vw,60px); line-height:1.04; letter-spacing:-.035em; text-wrap:balance; }
     .case-detail-text-grid { display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); gap:clamp(44px,7vw,100px); align-items:start; }
