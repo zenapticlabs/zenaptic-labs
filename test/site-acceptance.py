@@ -14,6 +14,7 @@ from urllib.request import urlopen
 from playwright.sync_api import Route, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+CASE_STUDIES = json.loads((ROOT / "src/data/caseStudies.json").read_text()) if (ROOT / "src/data/caseStudies.json").exists() else []
 IDENTITY = "We build custom tools that cut admin work for all businesses."
 SUPPORT = (
     "If your team re-types it, reconciles it, chases it or emails it every week, "
@@ -93,7 +94,8 @@ class SiteAcceptance(unittest.TestCase):
         return context, page
 
     def test_a_cold_load_cls_stays_within_the_site_floor(self) -> None:
-        for path in ("/", "/privacy", "/terms"):
+        paths = ["/", "/privacy", "/terms"] + [f"/case-studies/{study['slug']}" for study in CASE_STUDIES]
+        for path in paths:
             for theme in ("light", "dark"):
                 browser = self.playwright.chromium.launch(
                     headless=True,
@@ -123,7 +125,7 @@ class SiteAcceptance(unittest.TestCase):
                 context.close()
                 browser.close()
 
-    def test_homepage_identity_content_and_metadata(self) -> None:
+    def test_homepage_identity_case_studies_and_metadata(self) -> None:
         context, page = self.new_page()
         requests: list[str] = []
         page.on("request", lambda request: requests.append(request.url))
@@ -140,44 +142,43 @@ class SiteAcceptance(unittest.TestCase):
         self.assertEqual(page.locator('meta[property="og:type"]').get_attribute("content"), "website")
         self.assertTrue(page.locator('meta[property="og:image"]').get_attribute("content").endswith("/assets/og-home.png"))
 
-        self.assertEqual(page.locator(".project").count(), 20)
+        self.assertEqual(page.locator(".case-study-card").count(), 5)
         self.assertEqual(
-            page.locator(".mark-name").all_text_contents(),
-            ["Microsoft", "AWS", "Bayer", "PFU America"],
-        )
-        self.assertEqual(page.locator(".case-pair").count(), 7)
-        tlc_pair = page.locator('.case-pair:has(a[href="#tlc"])')
-        self.assertIn(
-            "Duplicate bill-of-lading numbers are caught before they are created.",
-            tlc_pair.inner_text(),
-        )
-        self.assertNotIn("37 duplicate", tlc_pair.inner_text())
-
-        retrolux_pair = page.locator('.case-pair:has(a[href="#retrolux"])')
-        self.assertEqual(retrolux_pair.locator(".case-copy p").count(), 1)
-        self.assertEqual(retrolux_pair.locator(".case-label").inner_text(), "AFTER")
-        self.assertNotIn("Before state not recorded", retrolux_pair.inner_text())
-
-        data_room = page.locator(
-            ".room",
-            has=page.get_by_role("heading", name="Data, document & workflow systems", exact=True),
+            page.locator(".case-client").all_text_contents(),
+            [study["client"] for study in CASE_STUDIES],
         )
         self.assertEqual(
-            data_room.evaluate("element => getComputedStyle(element).backgroundColor"),
-            "rgb(231, 238, 233)",
+            page.locator(".case-study-link").all_text_contents(),
+            ["Read the case study →"] * 5,
         )
-        self.assertIn(
-            "underline",
-            page.locator("a.case-title").first.evaluate(
-                "element => getComputedStyle(element).textDecorationLine",
-            ),
+        self.assertEqual(
+            [link.get_attribute("href") for link in page.locator(".case-study-link").all()],
+            [f"/case-studies/{study['slug']}" for study in CASE_STUDIES],
         )
-
-        self.assertEqual(page.locator(".case-quotes blockquote").count(), 2)
-        self.assertEqual(page.locator(".founder-name").inner_text(), "Sung-Hyun Kang")
-        self.assertIn("10+ years as an engineer at Microsoft, GE Healthcare, Bayer and PFU America", page.locator("#founder").inner_text())
+        self.assertEqual(page.locator(".case-study-screen img").count(), 4)
+        self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+        self.assertEqual(page.locator(".status, .status-line, .project-link, .not-public").count(), 0)
+        self.assertEqual(page.locator('main a[href^="http://"], main a[href^="https://"]').count(), 0)
+        self.assertEqual(page.locator('header nav a[href="#case-studies"], #mobileDrawer nav a[href="#case-studies"]').count(), 2)
+        self.assertEqual(page.locator('nav a[href="#privacy"]').count(), 0)
 
         body_text = page.locator("body").inner_text()
+        for removed in (
+            "Companies we've done work for",
+            "CLIENT PROJECT",
+            "OWN PRODUCT",
+            "OPEN ↗",
+            "DESIGN EXPORT",
+            "LOGO ONLY",
+            "NOT PUBLIC",
+            "Privacy isn't a missing exhibit",
+        ):
+            self.assertNotIn(removed.lower(), body_text.lower())
+        self.assertNotIn("37 duplicate", body_text)
+
+        self.assertEqual(page.locator(".founder-name").inner_text(), "Sung-Hyun Kang")
+        self.assertIn("including work for Microsoft and AWS", page.locator("#founder").inner_text())
+
         for banned in ("EMPTY SLOT", "pending Sung", "to be supplied", "Working address goes here", "PUBLIC COPY PENDING"):
             self.assertNotIn(banned.lower(), body_text.lower())
         self.assertNotIn("mailto:", page.content().lower())
@@ -186,11 +187,59 @@ class SiteAcceptance(unittest.TestCase):
         self.assertFalse(any("fonts.googleapis.com" in request or "fonts.gstatic.com" in request for request in requests))
         context.close()
 
+    def test_case_study_pages_use_the_shared_catalog(self) -> None:
+        context, page = self.new_page()
+        for study in CASE_STUDIES:
+            page.goto(f"{self.base_url}/case-studies/{study['slug']}", wait_until="networkidle")
+            page.wait_for_function("document.fonts.status === 'loaded'")
+
+            self.assertEqual(page.locator("main h1").count(), 1)
+            self.assertEqual(page.locator("main h1").inner_text(), study["outcome"])
+            self.assertEqual(page.title(), f"{study['client']} case study | Zenaptic Labs")
+            self.assertEqual(page.locator('meta[name="description"]').get_attribute("content"), study["outcome"])
+            self.assertEqual(page.locator('meta[property="og:title"]').get_attribute("content"), f"{study['client']} case study | Zenaptic Labs")
+            self.assertEqual(page.locator('meta[property="og:description"]').get_attribute("content"), study["outcome"])
+            self.assertEqual(page.locator('meta[property="og:type"]').get_attribute("content"), "article")
+            self.assertEqual(page.locator(".case-detail-built li").count(), len(study["built"]))
+            self.assertEqual(page.locator(".case-detail-results .case-result").count(), len(study["results"]))
+            self.assertEqual(page.locator('.case-back-link[href="/#case-studies"]').count(), 1)
+            self.assertGreaterEqual(page.locator('a[href="/#contact"]').count(), 1)
+
+            if study["problem"]:
+                self.assertEqual(page.locator("#problem").count(), 1)
+                self.assertIn(study["problem"], page.locator("#problem").inner_text())
+            else:
+                self.assertEqual(page.locator("#problem").count(), 0)
+
+            if study["image"]:
+                image = page.locator(".case-detail-visual img")
+                self.assertEqual(image.count(), 1)
+                self.assertEqual(image.get_attribute("src"), study["image"])
+                self.assertEqual(image.get_attribute("alt"), study["alt"])
+                if study["imageCaption"]:
+                    self.assertEqual(page.locator(".case-image-caption").inner_text(), study["imageCaption"])
+            else:
+                self.assertEqual(page.locator(".case-detail-visual img").count(), 0)
+                self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+
+            if study["quote"]:
+                self.assertEqual(page.locator(".case-detail-quote blockquote").inner_text(), study["quote"]["text"])
+                self.assertIn(study["quote"]["by"], page.locator(".case-detail-quote").inner_text())
+            else:
+                self.assertEqual(page.locator(".case-detail-quote").count(), 0)
+        context.close()
+
     def test_theme_motion_drawer_and_mobile_overflow(self) -> None:
         context, page = self.new_page(390, 844)
-        page.goto(self.base_url, wait_until="networkidle")
-        self.assertEqual(page.evaluate("document.documentElement.scrollWidth - window.innerWidth"), 0)
+        for path in ["/"] + [f"/case-studies/{study['slug']}" for study in CASE_STUDIES]:
+            page.goto(self.base_url + path, wait_until="networkidle")
+            self.assertEqual(
+                page.evaluate("document.documentElement.scrollWidth - window.innerWidth"),
+                0,
+                f"{path} overflowed at 390px",
+            )
 
+        page.goto(self.base_url, wait_until="networkidle")
         page.locator("#themeToggle").click()
         self.assertEqual(page.locator("html").get_attribute("data-theme"), "dark")
         self.assertEqual(page.evaluate("localStorage.getItem('zenaptic-theme')"), "dark")

@@ -9,6 +9,7 @@ const {
   title = `Zenaptic Labs | ${identity}`,
   description = `${identity} ${support}`,
   image = "/assets/og-home.png",
+  ogType = "website",
   isHome = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -29,7 +30,7 @@ const socialImage = new URL(image, Astro.site);
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-500.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />

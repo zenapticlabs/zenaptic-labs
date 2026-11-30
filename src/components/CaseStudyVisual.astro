@@ -1,0 +1,40 @@
+---
+const { study, detail = false } = Astro.props;
+const visualClass = detail ? "case-detail-visual" : "case-study-screen";
+---
+
+{study.image ? (
+  <figure class:list={[visualClass, "case-visual-frame"]}>
+    <img
+      src={study.image}
+      alt={study.alt}
+      width={study.imageWidth}
+      height={study.imageHeight}
+      loading={detail ? "eager" : "lazy"}
+      decoding="async"
+    />
+    {study.imageCaption && <figcaption class="case-image-caption mono">{study.imageCaption}</figcaption>}
+  </figure>
+) : (
+  <div
+    class:list={[visualClass, "case-visual-frame", "retrolux-visual"]}
+    role="img"
+    aria-label="Retrolux field audit work flowing into proposal management and the web app"
+  >
+    <svg viewBox="0 0 960 360" aria-hidden="true">
+      <path class="retrolux-wire" d="M80 254H280V112H522V220H728V82H884"></path>
+      <rect class="retrolux-node node-one" x="72" y="246" width="16" height="16" rx="3"></rect>
+      <rect class="retrolux-node node-two" x="514" y="212" width="16" height="16" rx="3"></rect>
+      <rect class="retrolux-node node-three" x="876" y="74" width="16" height="16" rx="3"></rect>
+      <g class="retrolux-pixels">
+        <rect x="768" y="248" width="38" height="38" rx="4"></rect>
+        <rect x="812" y="248" width="38" height="38" rx="4" opacity=".58"></rect>
+        <rect x="812" y="292" width="38" height="38" rx="4" opacity=".34"></rect>
+      </g>
+    </svg>
+    <div class="retrolux-visual-copy">
+      <span class="retrolux-visual-big">{study.results[0].big}</span>
+      <span>{study.results[0].caption}</span>
+    </div>
+  </div>
+)}
