@@ -155,8 +155,8 @@ class SiteAcceptance(unittest.TestCase):
             [link.get_attribute("href") for link in page.locator(".case-study-link").all()],
             [f"/case-studies/{study['slug']}" for study in CASE_STUDIES],
         )
-        self.assertEqual(page.locator(".case-study-screen img").count(), 4)
-        self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+        self.assertEqual(page.locator(".case-study-screen img, .retrolux-visual").count(), 0)
+        self.assertEqual(page.locator(".case-change-panel.case-study-panel").count(), 5)
         result_groups = page.locator(".case-card-results")
         self.assertEqual(result_groups.count(), len(CASE_STUDIES))
         for index, study in enumerate(CASE_STUDIES):
@@ -205,15 +205,13 @@ class SiteAcceptance(unittest.TestCase):
             self.assertEqual(page.locator('meta[property="og:title"]').get_attribute("content"), f"{study['client']} case study | Zenaptic Labs")
             self.assertEqual(page.locator('meta[property="og:description"]').get_attribute("content"), study["outcome"])
             self.assertEqual(page.locator('meta[property="og:type"]').get_attribute("content"), "article")
-            expected_social_width = study["imageWidth"] or 1200
-            expected_social_height = study["imageHeight"] or 630
             self.assertEqual(
                 page.locator('meta[property="og:image:width"]').get_attribute("content"),
-                str(expected_social_width),
+                "1200",
             )
             self.assertEqual(
                 page.locator('meta[property="og:image:height"]').get_attribute("content"),
-                str(expected_social_height),
+                "630",
             )
             self.assertEqual(page.locator(".case-detail-built li").count(), len(study["built"]))
             self.assertEqual(page.locator(".case-detail-results .case-result").count(), len(study["results"]))
@@ -226,16 +224,10 @@ class SiteAcceptance(unittest.TestCase):
             else:
                 self.assertEqual(page.locator("#problem").count(), 0)
 
-            if study["image"]:
-                image = page.locator(".case-detail-visual img")
-                self.assertEqual(image.count(), 1)
-                self.assertEqual(image.get_attribute("src"), study["image"])
-                self.assertEqual(image.get_attribute("alt"), study["alt"])
-                if study["imageCaption"]:
-                    self.assertEqual(page.locator(".case-image-caption").inner_text(), study["imageCaption"])
-            else:
-                self.assertEqual(page.locator(".case-detail-visual img").count(), 0)
-                self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+            panel = page.locator(".case-change-panel.case-detail-panel")
+            self.assertEqual(panel.count(), 1)
+            self.assertEqual(panel.locator(".change-state-before p").inner_text(), study["change"]["before"])
+            self.assertEqual(panel.locator(".change-state-after p").inner_text(), study["change"]["after"])
 
             if study["quote"]:
                 self.assertEqual(page.locator(".case-detail-quote blockquote").inner_text(), study["quote"]["text"])
@@ -244,7 +236,7 @@ class SiteAcceptance(unittest.TestCase):
                 self.assertEqual(page.locator(".case-detail-quote").count(), 0)
         context.close()
 
-    def test_retrolux_detail_visual_meets_contrast_floor_in_both_themes(self) -> None:
+    def test_designed_panels_meet_text_contrast_floor_in_both_themes(self) -> None:
         for theme in ("light", "dark"):
             for width, height in ((1440, 900), (390, 844)):
                 context, page = self.new_page(width, height)
@@ -253,7 +245,7 @@ class SiteAcceptance(unittest.TestCase):
                 )
                 page.goto(f"{self.base_url}/case-studies/retrolux", wait_until="networkidle")
 
-                ratios = page.locator(".case-detail-visual.retrolux-visual").evaluate(
+                ratios = page.locator(".case-change-panel").evaluate(
                     r"""panel => {
                       const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
                       const luminance = value => {
@@ -270,29 +262,24 @@ class SiteAcceptance(unittest.TestCase):
                         const darker = Math.min(luminance(foreground), luminance(background));
                         return (lighter + 0.05) / (darker + 0.05);
                       };
-                      const background = getComputedStyle(panel).backgroundColor;
-                      return {
-                        figure: contrast(
-                          getComputedStyle(panel.querySelector('.retrolux-visual-big')).color,
-                          background,
-                        ),
-                        caption: contrast(
-                          getComputedStyle(panel.querySelector('.retrolux-visual-copy > span:last-child')).color,
-                          background,
-                        ),
-                      };
+                      return [...panel.querySelectorAll('.change-state')].map(state =>
+                        contrast(
+                          getComputedStyle(state.querySelector('p')).color,
+                          getComputedStyle(state).backgroundColor,
+                        )
+                      );
                     }"""
                 )
 
-                self.assertGreaterEqual(
-                    ratios["figure"],
-                    3,
-                    f"Retrolux figure failed large-text contrast in {theme} at {width}px",
-                )
-                self.assertGreaterEqual(
-                    ratios["caption"],
-                    4.5,
-                    f"Retrolux caption failed text contrast in {theme} at {width}px",
+                for ratio in ratios:
+                    self.assertGreaterEqual(
+                        ratio,
+                        4.5,
+                        f"Panel text failed contrast in {theme} at {width}px",
+                    )
+                self.assertEqual(
+                    page.evaluate("document.documentElement.scrollWidth - window.innerWidth"),
+                    0,
                 )
                 context.close()
 

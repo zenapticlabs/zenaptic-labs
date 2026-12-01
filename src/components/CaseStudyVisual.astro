@@ -1,40 +1,34 @@
 ---
 const { study, detail = false } = Astro.props;
-const visualClass = detail ? "case-detail-visual" : "case-study-screen";
+const visualClass = detail ? "case-detail-panel" : "case-study-panel";
 ---
 
-{study.image ? (
-  <figure class:list={[visualClass, "case-visual-frame"]}>
-    <img
-      src={study.image}
-      alt={study.alt}
-      width={study.imageWidth}
-      height={study.imageHeight}
-      loading={detail ? "eager" : "lazy"}
-      decoding="async"
-    />
-    {study.imageCaption && <figcaption class="case-image-caption mono">{study.imageCaption}</figcaption>}
-  </figure>
-) : (
-  <div
-    class:list={[visualClass, "case-visual-frame", "retrolux-visual"]}
-    role="img"
-    aria-label="Retrolux field audit work flowing into proposal management and the web app"
-  >
-    <svg viewBox="0 0 960 360" aria-hidden="true">
-      <path class="retrolux-wire" d="M80 254H280V112H522V220H728V82H884"></path>
-      <rect class="retrolux-node node-one" x="72" y="246" width="16" height="16" rx="3"></rect>
-      <rect class="retrolux-node node-two" x="514" y="212" width="16" height="16" rx="3"></rect>
-      <rect class="retrolux-node node-three" x="876" y="74" width="16" height="16" rx="3"></rect>
-      <g class="retrolux-pixels">
-        <rect x="768" y="248" width="38" height="38" rx="4"></rect>
-        <rect x="812" y="248" width="38" height="38" rx="4" opacity=".58"></rect>
-        <rect x="812" y="292" width="38" height="38" rx="4" opacity=".34"></rect>
-      </g>
-    </svg>
-    <div class="retrolux-visual-copy">
-      <span class="retrolux-visual-big">{study.results[0].big}</span>
-      <span>{study.results[0].caption}</span>
+<div
+  class:list={[visualClass, "case-change-panel"]}
+  role="group"
+  aria-label={`${study.client} before and after`}
+>
+  <div class="change-panel-grid">
+    <div class="change-state change-state-before">
+      <span class="change-state-label mono">BEFORE</span>
+      <p>{study.change.before}</p>
+      <span class="change-state-node" aria-hidden="true"></span>
+    </div>
+
+    <div class="change-panel-wire" aria-hidden="true">
+      <svg viewBox="0 0 140 90" preserveAspectRatio="xMidYMid meet">
+        <path d="M8 45H48V20H88V70H132"></path>
+        <rect x="4" y="41" width="8" height="8" rx="2"></rect>
+        <rect x="44" y="16" width="8" height="8" rx="2"></rect>
+        <rect x="84" y="66" width="8" height="8" rx="2"></rect>
+        <rect x="128" y="66" width="8" height="8" rx="2"></rect>
+      </svg>
+    </div>
+
+    <div class="change-state change-state-after">
+      <span class="change-state-label mono">AFTER</span>
+      <p>{study.change.after}</p>
+      <span class="change-state-node" aria-hidden="true"></span>
     </div>
   </div>
-)}
+</div>

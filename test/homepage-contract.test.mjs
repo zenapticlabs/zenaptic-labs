@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { plans } from "../src/data/plans.js";
@@ -51,28 +51,47 @@ test("the approved figures and non-numeric result phrases remain exact", () => {
   );
 });
 
-test("case-study media uses clean screen exports and no Retrolux marketing capture", () => {
+test("the panel variant replaces screen media with fact-checked before and after fragments", () => {
   assert.deepEqual(
-    caseStudies.map(({ slug, image }) => [slug, image]),
+    caseStudies.map(({ slug, image, imageCaption, alt, imageWidth, imageHeight }) => [
+      slug,
+      image,
+      imageCaption,
+      alt,
+      imageWidth,
+      imageHeight,
+    ]),
+    expectedSlugs.map((slug) => [slug, null, null, null, null, null]),
+  );
+
+  assert.deepEqual(
+    caseStudies.map(({ slug, change }) => [slug, change]),
     [
-      ["aperio", "/assets/case-studies/aperio-screen.webp"],
-      ["dentalcaravan", "/assets/case-studies/dentalcaravan-screen.webp"],
-      ["tlc", "/assets/case-studies/tlc-screen.webp"],
-      ["zorrodms", "/assets/case-studies/zorrodms-screen.webp"],
-      ["retrolux", null],
+      ["aperio", {
+        before: "spreadsheet dashboard maintained by hand",
+        after: "Reporting builds itself from the case system's hourly exports",
+      }],
+      ["dentalcaravan", {
+        before: "one roster spreadsheet per school",
+        after: "A district sends one roster workbook",
+      }],
+      ["tlc", {
+        before: "The owner adjusted the fuel rate by hand every week",
+        after: "Drivers run the day from the phone",
+      }],
+      ["zorrodms", {
+        before: "paper binders and a person who remembers what is due",
+        after: "Every document edit becomes a new version",
+      }],
+      ["retrolux", {
+        before: "field data entry",
+        after: "Field data entry time is cut by half.",
+      }],
     ],
   );
 
   const mediaDir = new URL("../public/assets/case-studies/", import.meta.url);
-  assert.deepEqual(
-    readdirSync(mediaDir).sort(),
-    [
-      "aperio-screen.webp",
-      "dentalcaravan-screen.webp",
-      "tlc-screen.webp",
-      "zorrodms-screen.webp",
-    ],
-  );
+  assert.equal(existsSync(mediaDir), false);
 });
 
 test("retired showcase components and data are deleted", () => {
