@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { plans } from "../src/data/plans.js";
@@ -51,28 +51,21 @@ test("the approved figures and non-numeric result phrases remain exact", () => {
   );
 });
 
-test("case-study media uses clean screen exports and no Retrolux marketing capture", () => {
+test("the plain variant contains no case-study screen media", () => {
   assert.deepEqual(
-    caseStudies.map(({ slug, image }) => [slug, image]),
-    [
-      ["aperio", "/assets/case-studies/aperio-screen.webp"],
-      ["dentalcaravan", "/assets/case-studies/dentalcaravan-screen.webp"],
-      ["tlc", "/assets/case-studies/tlc-screen.webp"],
-      ["zorrodms", "/assets/case-studies/zorrodms-screen.webp"],
-      ["retrolux", null],
-    ],
+    caseStudies.map(({ slug, image, imageCaption, alt, imageWidth, imageHeight }) => [
+      slug,
+      image,
+      imageCaption,
+      alt,
+      imageWidth,
+      imageHeight,
+    ]),
+    expectedSlugs.map((slug) => [slug, null, null, null, null, null]),
   );
 
   const mediaDir = new URL("../public/assets/case-studies/", import.meta.url);
-  assert.deepEqual(
-    readdirSync(mediaDir).sort(),
-    [
-      "aperio-screen.webp",
-      "dentalcaravan-screen.webp",
-      "tlc-screen.webp",
-      "zorrodms-screen.webp",
-    ],
-  );
+  assert.equal(existsSync(mediaDir), false);
 });
 
 test("retired showcase components and data are deleted", () => {

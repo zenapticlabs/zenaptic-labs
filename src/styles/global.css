@@ -473,3 +473,74 @@ body.drawer-open { overflow:hidden; }
 @media (max-width:360px) {
   .legal-page { width:calc(100% - 32px); }
 }
+
+/* Text-led case-study variant */
+.case-study-card-text .case-card-main {
+  grid-template-columns:minmax(0,1.4fr) minmax(240px,.88fr) minmax(220px,.72fr);
+  align-items:start;
+  min-height:350px;
+}
+.case-study-card-text .case-card-built,
+.case-study-card-text .case-card-results {
+  min-height:100%;
+  padding-left:clamp(24px,3vw,44px);
+  border-left:1px solid color-mix(in srgb,currentColor 24%,transparent);
+}
+.case-study-card-text .case-card-results { gap:30px; }
+.case-study-card-text .case-result:first-child { padding-top:0; border-top:0; }
+.case-detail-key-facts {
+  display:grid;
+  align-content:start;
+  gap:34px;
+  padding:8px 0 8px clamp(30px,4vw,58px);
+  border-left:1px solid var(--rule);
+}
+.case-detail-key-facts .case-result { border-color:var(--rule-strong); }
+.case-detail-key-facts .case-result:first-child { padding-top:0; border-top:0; }
+.case-detail-key-facts .case-result strong { font-size:clamp(38px,4.6vw,64px); }
+.case-detail-key-facts .case-result span { max-width:38ch; font-size:15px; }
+
+@media (max-width:1160px) {
+  .case-study-card-text .case-card-main { grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr); }
+  .case-study-card-text .case-card-results {
+    grid-column:1 / -1;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    min-height:0;
+    padding:28px 0 0;
+    border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);
+    border-left:0;
+  }
+  .case-study-card-text .case-card-results .case-result { padding-top:0; border-top:0; }
+}
+
+@media (max-width:980px) {
+  .case-detail-key-facts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:30px;
+    padding:30px 0 0;
+    border-top:1px solid var(--rule);
+    border-left:0;
+  }
+  .case-detail-key-facts .case-result { padding-top:0; border-top:0; }
+}
+
+@media (max-width:760px) {
+  .case-study-card-text .case-card-main { min-height:0; }
+  .case-study-card-text .case-card-built,
+  .case-study-card-text .case-card-results {
+    min-height:0;
+    padding:26px 0 0;
+    border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);
+    border-left:0;
+  }
+  .case-study-card-text .case-card-results { grid-template-columns:1fr; }
+  .case-study-card-text .case-card-results .case-result + .case-result {
+    padding-top:22px;
+    border-top:1px solid currentColor;
+  }
+  .case-detail-key-facts { grid-template-columns:1fr; gap:26px; }
+  .case-detail-key-facts .case-result + .case-result {
+    padding-top:22px;
+    border-top:1px solid var(--rule-strong);
+  }
+}

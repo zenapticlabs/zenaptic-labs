@@ -1,6 +1,5 @@
 ---
 import caseStudies from "../data/caseStudies.json";
-import CaseStudyVisual from "./CaseStudyVisual.astro";
 
 const tones = ["paper", "ink", "orange", "paper", "ink"];
 ---
@@ -17,7 +16,7 @@ const tones = ["paper", "ink", "orange", "paper", "ink"];
 
     <div class="case-study-list">
       {caseStudies.map((study, index) => (
-        <article class="case-study-card" data-tone={tones[index]}>
+        <article class="case-study-card case-study-card-text" data-tone={tones[index]}>
           <div class="case-card-main">
             <div class="case-card-intro">
               <p class="case-industry mono">{study.industry}</p>
@@ -42,8 +41,6 @@ const tones = ["paper", "ink", "orange", "paper", "ink"];
               ))}
             </div>
           </div>
-
-          <CaseStudyVisual study={study} />
         </article>
       ))}
     </div>

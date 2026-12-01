@@ -155,8 +155,8 @@ class SiteAcceptance(unittest.TestCase):
             [link.get_attribute("href") for link in page.locator(".case-study-link").all()],
             [f"/case-studies/{study['slug']}" for study in CASE_STUDIES],
         )
-        self.assertEqual(page.locator(".case-study-screen img").count(), 4)
-        self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+        self.assertEqual(page.locator(".case-visual-frame").count(), 0)
+        self.assertEqual(page.locator(".case-study-card-text").count(), 5)
         result_groups = page.locator(".case-card-results")
         self.assertEqual(result_groups.count(), len(CASE_STUDIES))
         for index, study in enumerate(CASE_STUDIES):
@@ -205,15 +205,13 @@ class SiteAcceptance(unittest.TestCase):
             self.assertEqual(page.locator('meta[property="og:title"]').get_attribute("content"), f"{study['client']} case study | Zenaptic Labs")
             self.assertEqual(page.locator('meta[property="og:description"]').get_attribute("content"), study["outcome"])
             self.assertEqual(page.locator('meta[property="og:type"]').get_attribute("content"), "article")
-            expected_social_width = study["imageWidth"] or 1200
-            expected_social_height = study["imageHeight"] or 630
             self.assertEqual(
                 page.locator('meta[property="og:image:width"]').get_attribute("content"),
-                str(expected_social_width),
+                "1200",
             )
             self.assertEqual(
                 page.locator('meta[property="og:image:height"]').get_attribute("content"),
-                str(expected_social_height),
+                "630",
             )
             self.assertEqual(page.locator(".case-detail-built li").count(), len(study["built"]))
             self.assertEqual(page.locator(".case-detail-results .case-result").count(), len(study["results"]))
@@ -226,16 +224,13 @@ class SiteAcceptance(unittest.TestCase):
             else:
                 self.assertEqual(page.locator("#problem").count(), 0)
 
-            if study["image"]:
-                image = page.locator(".case-detail-visual img")
-                self.assertEqual(image.count(), 1)
-                self.assertEqual(image.get_attribute("src"), study["image"])
-                self.assertEqual(image.get_attribute("alt"), study["alt"])
-                if study["imageCaption"]:
-                    self.assertEqual(page.locator(".case-image-caption").inner_text(), study["imageCaption"])
-            else:
-                self.assertEqual(page.locator(".case-detail-visual img").count(), 0)
-                self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+            self.assertEqual(page.locator(".case-detail-visual").count(), 0)
+            key_facts = page.locator(".case-detail-key-facts .case-result")
+            self.assertEqual(key_facts.count(), len(study["results"]))
+            self.assertEqual(
+                key_facts.locator("strong").all_text_contents(),
+                [result["big"] for result in study["results"]],
+            )
 
             if study["quote"]:
                 self.assertEqual(page.locator(".case-detail-quote blockquote").inner_text(), study["quote"]["text"])
@@ -244,55 +239,22 @@ class SiteAcceptance(unittest.TestCase):
                 self.assertEqual(page.locator(".case-detail-quote").count(), 0)
         context.close()
 
-    def test_retrolux_detail_visual_meets_contrast_floor_in_both_themes(self) -> None:
+    def test_plain_detail_hero_keeps_key_facts_readable_in_both_themes(self) -> None:
         for theme in ("light", "dark"):
             for width, height in ((1440, 900), (390, 844)):
                 context, page = self.new_page(width, height)
                 context.add_init_script(
                     f'localStorage.setItem("zenaptic-theme", {json.dumps(theme)});'
                 )
-                page.goto(f"{self.base_url}/case-studies/retrolux", wait_until="networkidle")
+                page.goto(f"{self.base_url}/case-studies/dentalcaravan", wait_until="networkidle")
 
-                ratios = page.locator(".case-detail-visual.retrolux-visual").evaluate(
-                    r"""panel => {
-                      const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
-                      const luminance = value => {
-                        const channels = rgb(value).map(channel => {
-                          const normalized = channel / 255;
-                          return normalized <= 0.04045
-                            ? normalized / 12.92
-                            : ((normalized + 0.055) / 1.055) ** 2.4;
-                        });
-                        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-                      };
-                      const contrast = (foreground, background) => {
-                        const lighter = Math.max(luminance(foreground), luminance(background));
-                        const darker = Math.min(luminance(foreground), luminance(background));
-                        return (lighter + 0.05) / (darker + 0.05);
-                      };
-                      const background = getComputedStyle(panel).backgroundColor;
-                      return {
-                        figure: contrast(
-                          getComputedStyle(panel.querySelector('.retrolux-visual-big')).color,
-                          background,
-                        ),
-                        caption: contrast(
-                          getComputedStyle(panel.querySelector('.retrolux-visual-copy > span:last-child')).color,
-                          background,
-                        ),
-                      };
-                    }"""
-                )
-
-                self.assertGreaterEqual(
-                    ratios["figure"],
-                    3,
-                    f"Retrolux figure failed large-text contrast in {theme} at {width}px",
-                )
-                self.assertGreaterEqual(
-                    ratios["caption"],
-                    4.5,
-                    f"Retrolux caption failed text contrast in {theme} at {width}px",
+                facts = page.locator(".case-detail-key-facts .case-result")
+                self.assertEqual(facts.count(), 2)
+                self.assertTrue(facts.nth(0).is_visible())
+                self.assertTrue(facts.nth(1).is_visible())
+                self.assertEqual(
+                    page.evaluate("document.documentElement.scrollWidth - window.innerWidth"),
+                    0,
                 )
                 context.close()
 

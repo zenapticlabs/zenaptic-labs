@@ -1,5 +1,4 @@
 ---
-import CaseStudyVisual from "../../components/CaseStudyVisual.astro";
 import Layout from "../../layouts/Layout.astro";
 import caseStudies from "../../data/caseStudies.json";
 
@@ -36,7 +35,14 @@ const socialImageHeight = study.imageHeight || 630;
             <p class="case-industry mono">{study.client} / {study.industry}</p>
             <h1>{study.outcome}</h1>
           </div>
-          <CaseStudyVisual study={study} detail={true} />
+          <div class="case-detail-key-facts" role="group" aria-label={`${study.client} key facts`}>
+            {study.results.map((result) => (
+              <div class="case-result">
+                <strong>{result.big}</strong>
+                <span>{result.caption}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
