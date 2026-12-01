@@ -1,0 +1,51 @@
+---
+import caseStudies from "../data/caseStudies.json";
+import CaseStudyVisual from "./CaseStudyVisual.astro";
+
+const tones = ["paper", "ink", "orange", "paper", "ink"];
+---
+
+<section class="section case-studies" id="case-studies" aria-labelledby="case-studies-heading">
+  <div class="shell">
+    <div class="case-studies-head">
+      <div>
+        <span class="mono eyebrow">FIVE CLIENT STORIES / THE CHANGE IN FULL</span>
+        <h2 class="heading" id="case-studies-heading">The problem, the tool and what changed.</h2>
+      </div>
+      <p class="case-studies-intro">A few strong case studies, with the work itself and the result on the record.</p>
+    </div>
+
+    <div class="case-study-list">
+      {caseStudies.map((study, index) => (
+        <article class="case-study-card" data-tone={tones[index]}>
+          <div class="case-card-main">
+            <div class="case-card-intro">
+              <p class="case-industry mono">{study.industry}</p>
+              <h3 class="case-client">{study.client}</h3>
+              <p class="case-outcome">{study.outcome}</p>
+              <a class="case-study-link" href={`/case-studies/${study.slug}`}>Read the case study →</a>
+            </div>
+
+            <div class="case-card-built">
+              <h4>What we built</h4>
+              <ul>
+                {study.built.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+
+            <div class="case-card-results" role="group" aria-label={`${study.client} results`}>
+              {study.results.map((result) => (
+                <div class="case-result">
+                  <strong>{result.big}</strong>
+                  <span>{result.caption}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <CaseStudyVisual study={study} />
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

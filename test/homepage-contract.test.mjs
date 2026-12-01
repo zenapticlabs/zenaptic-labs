@@ -1,89 +1,98 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
-import { caseStudies } from "../src/data/caseStudies.js";
-import {
-  buildHomepageProjects,
-  homepageRooms,
-} from "../src/data/homepage.js";
 import { plans } from "../src/data/plans.js";
 import { includeInSitemap } from "../astro.config.mjs";
 
-test("homepage rooms contain every case study once without changing its caption", () => {
-  const projects = buildHomepageProjects(caseStudies);
+const caseStudies = JSON.parse(
+  readFileSync(new URL("../src/data/caseStudies.json", import.meta.url), "utf8"),
+);
 
-  assert.equal(projects.length, 20);
-  assert.deepEqual(
-    homepageRooms.map((room) => room.name),
-    [
-      "AI features & apps",
-      "Web & mobile products",
-      "Data, document & workflow systems",
-      "Products published under our own name",
-    ],
-  );
+const expectedSlugs = [
+  "aperio",
+  "dentalcaravan",
+  "tlc",
+  "zorrodms",
+  "retrolux",
+];
 
-  const sourceByName = new Map(
-    caseStudies.map((caseStudy) => [caseStudy.heading, caseStudy]),
-  );
-  assert.equal(new Set(projects.map((project) => project.title)).size, 20);
+const expectedClients = [
+  "Aperio Legal Nurse Services",
+  "DentalCaravan",
+  "TLC",
+  "Food Safety First Inc.",
+  "Retrolux",
+];
 
-  for (const project of projects) {
-    const source = sourceByName.get(project.title);
-    assert.ok(source, `${project.title} must come from caseStudies.js`);
-    assert.equal(project.caption, source.subHeading);
-    assert.equal(project.href, source.href);
-    assert.equal(project.cover, source.caseStudy);
+test("the public case-study catalog contains only the five approved stories in order", () => {
+  assert.equal(caseStudies.length, 5);
+  assert.deepEqual(caseStudies.map(({ slug }) => slug), expectedSlugs);
+  assert.deepEqual(caseStudies.map(({ client }) => client), expectedClients);
+
+  for (const study of caseStudies) {
+    assert.ok(study.outcome);
+    assert.ok(study.results.length >= 1 && study.results.length <= 2);
+    assert.ok(study.built.length >= 4 && study.built.length <= 5);
+    assert.equal("href" in study, false, `${study.slug} must not expose a live project link`);
   }
 });
 
-test("the evidence shelf keeps the reviewed room order and room washes", () => {
-  const projects = buildHomepageProjects(caseStudies);
-  const titlesByRoom = Object.fromEntries(
-    homepageRooms.map((room) => [
-      room.name,
-      projects
-        .filter((project) => project.room === room.name)
-        .map((project) => project.title),
-    ]),
+test("the approved figures and non-numeric result phrases remain exact", () => {
+  assert.deepEqual(
+    caseStudies.map(({ slug, results }) => [slug, results.map(({ big }) => big)]),
+    [
+      ["aperio", ["8×/day → on arrival", "No per-user licence"]],
+      ["dentalcaravan", ["Verified once", "No retyped claims"]],
+      ["tlc", ["Caught before created", "Captured on site"]],
+      ["zorrodms", ["Binders → one system", "A daily email"]],
+      ["retrolux", ["50%"]],
+    ],
+  );
+});
+
+test("case-study media uses clean screen exports and no Retrolux marketing capture", () => {
+  assert.deepEqual(
+    caseStudies.map(({ slug, image }) => [slug, image]),
+    [
+      ["aperio", "/assets/case-studies/aperio-screen.webp"],
+      ["dentalcaravan", "/assets/case-studies/dentalcaravan-screen.webp"],
+      ["tlc", "/assets/case-studies/tlc-screen.webp"],
+      ["zorrodms", "/assets/case-studies/zorrodms-screen.webp"],
+      ["retrolux", null],
+    ],
   );
 
-  assert.equal(
-    homepageRooms.find((room) => room.name === "Data, document & workflow systems")?.wash,
-    "#e7eee9",
+  const mediaDir = new URL("../public/assets/case-studies/", import.meta.url);
+  assert.deepEqual(
+    readdirSync(mediaDir).sort(),
+    [
+      "aperio-screen.webp",
+      "dentalcaravan-screen.webp",
+      "tlc-screen.webp",
+      "zorrodms-screen.webp",
+    ],
   );
+});
 
-  assert.deepEqual(titlesByRoom, {
-    "AI features & apps": ["Smartcite", "AI Doc Maker", "MMHP", "NEO"],
-    "Web & mobile products": [
-      "bidmill",
-      "Retrolux",
-      "MRP Renovation",
-      "TLC",
-      "DentalCaravan",
-      "Advocus",
-      "Washbuddy",
-    ],
-    "Data, document & workflow systems": [
-      "AI-Driven Expense Processing",
-      "Hoops To College",
-      "pdfmill",
-      "Global Weather Data Pipeline",
-      "Customer Account License Management (CALM)",
-      "Aperio",
-      "ZorroDMS",
-    ],
-    "Products published under our own name": [
-      "Sortle — The Daily Edition",
-      "Waybill: Daily Routing Puzzle",
-    ],
-  });
+test("retired showcase components and data are deleted", () => {
+  for (const path of [
+    "../src/components/ClientStrip.astro",
+    "../src/components/ProjectShelf.astro",
+    "../src/components/ManualWork.astro",
+    "../src/components/ProcessAndPrivacy.astro",
+    "../src/data/homepage.js",
+    "../src/data/caseStudies.js",
+  ]) {
+    assert.equal(existsSync(new URL(path, import.meta.url)), false, `${path} must be removed`);
+  }
 });
 
 test("the sitemap omits the permanently redirected Service route", () => {
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/Service/"), false);
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/service"), false);
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/privacy/"), true);
+  assert.equal(includeInSitemap("https://www.zenapticlabs.com/case-studies/aperio/"), true);
 });
 
 test("plans remain byte-for-byte equivalent to origin master", () => {

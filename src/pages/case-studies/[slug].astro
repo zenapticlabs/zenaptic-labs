@@ -1,0 +1,113 @@
+---
+import CaseStudyVisual from "../../components/CaseStudyVisual.astro";
+import Layout from "../../layouts/Layout.astro";
+import caseStudies from "../../data/caseStudies.json";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return caseStudies.map((study) => ({
+    params: { slug: study.slug },
+    props: { study },
+  }));
+}
+
+const { study } = Astro.props;
+const title = `${study.client} case study | Zenaptic Labs`;
+const socialImage = study.image || "/assets/og-home.png";
+const socialImageWidth = study.imageWidth || 1200;
+const socialImageHeight = study.imageHeight || 630;
+---
+
+<Layout
+  title={title}
+  description={study.outcome}
+  image={socialImage}
+  imageWidth={socialImageWidth}
+  imageHeight={socialImageHeight}
+  ogType="article"
+>
+  <main id="main" class="case-detail">
+    <section class="case-detail-hero">
+      <div class="shell">
+        <a class="case-back-link mono" href="/#case-studies">← Back to case studies</a>
+        <div class="case-detail-hero-grid">
+          <div class="case-detail-heading">
+            <p class="case-industry mono">{study.client} / {study.industry}</p>
+            <h1>{study.outcome}</h1>
+          </div>
+          <CaseStudyVisual study={study} detail={true} />
+        </div>
+      </div>
+    </section>
+
+    {study.problem && (
+      <section class="case-detail-section case-detail-problem" id="problem" aria-labelledby="problem-heading">
+        <div class="shell case-detail-text-grid">
+          <div>
+            <span class="mono eyebrow">THE PROBLEM AS IT WAS</span>
+            <h2 id="problem-heading">The work was being carried by people and side systems.</h2>
+          </div>
+          <p>{study.problem}</p>
+        </div>
+      </section>
+    )}
+
+    <section class="case-detail-section case-detail-now" aria-labelledby="now-heading">
+      <div class="shell case-detail-text-grid">
+        <div>
+          <span class="mono eyebrow">WHAT NOW HAPPENS</span>
+          <h2 id="now-heading">The work moves through the tool instead.</h2>
+        </div>
+        <p>{study.now}</p>
+      </div>
+    </section>
+
+    <section class="case-detail-section" aria-labelledby="built-heading">
+      <div class="shell">
+        <span class="mono eyebrow">WHAT WE BUILT</span>
+        <h2 id="built-heading">The working pieces.</h2>
+        <ul class="case-detail-built">
+          {study.built.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="case-detail-section case-detail-result-band" aria-labelledby="result-heading">
+      <div class="shell">
+        <span class="mono eyebrow">THE RESULT</span>
+        <h2 id="result-heading">What changed, on the record.</h2>
+        <div class="case-detail-results">
+          {study.results.map((result) => (
+            <div class="case-result">
+              <strong>{result.big}</strong>
+              <span>{result.caption}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {study.quote && (
+      <section class="case-detail-section case-detail-quote" aria-labelledby="quote-heading">
+        <div class="shell">
+          <span class="mono eyebrow">CLIENT COMMENT</span>
+          <h2 class="visually-hidden" id="quote-heading">Client comment</h2>
+          <blockquote>{study.quote.text}</blockquote>
+          <p class="quote-attribution"><strong>{study.quote.by}</strong><span>{study.quote.context}</span></p>
+        </div>
+      </section>
+    )}
+
+    <section class="case-detail-close" aria-labelledby="close-heading">
+      <div class="shell case-detail-close-grid">
+        <div>
+          <span class="mono eyebrow">YOUR WORKFLOW</span>
+          <h2 id="close-heading">What would your team stop doing by hand first?</h2>
+          <p>Tell us where the work gets re-typed, reconciled, chased or emailed. We’ll tell you what a custom tool could carry instead.</p>
+        </div>
+        <a class="button button-primary" href="/#contact">Tell us what still runs by hand →</a>
+      </div>
+    </section>
+  </main>
+</Layout>
