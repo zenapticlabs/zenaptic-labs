@@ -17,7 +17,7 @@ const link = (hash) => (isHome ? hash : `/${hash}`);
       <a href={link("#contact")}>Contact</a>
     </nav>
     <div class="tools">
-      <button class="control" id="pauseMotion" type="button" aria-pressed="false">Pause motion</button>
+      <button class="control motion" id="pauseMotion" type="button" aria-label="Pause motion" aria-pressed="false" title="Pause motion"><span aria-hidden="true">Ⅱ</span></button>
       <button class="control theme" id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme">◐</button>
       <button class="control menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobileDrawer">☰</button>
     </div>

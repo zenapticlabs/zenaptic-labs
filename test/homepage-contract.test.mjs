@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+
+import sharp from "sharp";
 
 import { plans } from "../src/data/plans.js";
 import { includeInSitemap } from "../astro.config.mjs";
@@ -51,26 +54,99 @@ test("the approved figures and non-numeric result phrases remain exact", () => {
   );
 });
 
-test("case-study media uses clean screen exports and no Retrolux marketing capture", () => {
+test("designed panels replace screen media with varied fact-checked compositions", () => {
   assert.deepEqual(
-    caseStudies.map(({ slug, image }) => [slug, image]),
+    caseStudies.map((study) => [
+      study.slug,
+      ...["image", "imageCaption", "alt", "imageWidth", "imageHeight"].map((key) => Object.hasOwn(study, key)),
+    ]),
+    expectedSlugs.map((slug) => [slug, false, false, false, false, false]),
+  );
+
+  assert.deepEqual(
+    caseStudies.map(({ slug, visual }) => [slug, visual]),
     [
-      ["aperio", "/assets/case-studies/aperio-screen.webp"],
-      ["dentalcaravan", "/assets/case-studies/dentalcaravan-screen.webp"],
-      ["tlc", "/assets/case-studies/tlc-screen.webp"],
-      ["zorrodms", "/assets/case-studies/zorrodms-screen.webp"],
-      ["retrolux", null],
+      ["aperio", {
+        type: "comparison",
+        items: [
+          "spreadsheet dashboard maintained by hand",
+          "Reporting builds itself from the case system's hourly exports",
+        ],
+      }],
+      ["dentalcaravan", {
+        type: "steps",
+        items: [
+          "A district sends one roster workbook",
+          "reviews it school by school",
+          "applies only the rows it accepts",
+        ],
+      }],
+      ["tlc", {
+        type: "converge",
+        sources: ["phone", "office", "dispatch feed"],
+        target: "duplicate bill-of-lading numbers are stopped at every creation path",
+      }],
+      ["zorrodms", {
+        type: "list",
+        items: [
+          "The calendar shows what is due on a given day",
+          "a daily email lists what is coming due and what is late for each company",
+          "standard forms are cloned from a central library",
+        ],
+      }],
+      ["retrolux", {
+        type: "flow",
+        items: [
+          "Audit capture inside the building",
+          "Field data sync with the web app",
+          "Proposal management",
+        ],
+      }],
     ],
   );
 
   const mediaDir = new URL("../public/assets/case-studies/", import.meta.url);
+  assert.equal(existsSync(mediaDir), false);
+});
+
+test("homepage built lists use the approved plain-English copy while detail copy stays concrete", () => {
   assert.deepEqual(
-    readdirSync(mediaDir).sort(),
+    caseStudies.map(({ slug, homepageBuilt }) => [slug, homepageBuilt]),
     [
-      "aperio-screen.webp",
-      "dentalcaravan-screen.webp",
-      "tlc-screen.webp",
-      "zorrodms-screen.webp",
+      ["aperio", [
+        "A client portal with secure sign-in for law firms and marketing vendors",
+        "Each client sees only its own leads",
+        "Reports built from the case system's hourly exports",
+        "Client staff can invite people, change access or cut it off",
+        "Clients edit dashboards and export filtered data without a licence per editor",
+      ]],
+      ["dentalcaravan", [
+        "One district roster, reviewed and approved school by school",
+        "Verified Medicaid numbers cannot be overwritten",
+        "Claims are built from the exam chart and sent to the clearinghouse",
+        "Consent packets printed pre-filled and sorted by classroom",
+        "Year-end and district reports from the records the field team enters",
+      ]],
+      ["tlc", [
+        "iPhone and Android driver apps with task notifications",
+        "Drivers capture statuses, photos and signatures on site",
+        "The owner sets rates by the date they start",
+        "Duplicates are checked everywhere jobs are created, with one screen for old ones",
+        "Invoices are emailed, and every attempt records the reply",
+      ]],
+      ["zorrodms", [
+        "Every document edit becomes a new version",
+        "A shared form library for every facility",
+        "Recurring records stay tied to the right period",
+        "A calendar that shows what is due on a given day",
+        "A daily email of what is coming due and what is late",
+      ]],
+      ["retrolux", [
+        "An iPhone app for lighting-retrofit field teams",
+        "Audit capture inside the building",
+        "Proposals managed in the app",
+        "Field data synced with the web app",
+      ]],
     ],
   );
 });
@@ -95,7 +171,35 @@ test("the sitemap omits the permanently redirected Service route", () => {
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/case-studies/aperio/"), true);
 });
 
-test("plans remain byte-for-byte equivalent to origin master", () => {
+test("the shared social image is a designed card, not the retired homepage screenshot", async () => {
+  const image = readFileSync(new URL("../public/assets/og-home.png", import.meta.url));
+  const staleScreenshotHash = "0d90b9a1358283c7150284a6a0ddaf70a766004770a5644e67972185745bb65c";
+
+  assert.notEqual(createHash("sha256").update(image).digest("hex"), staleScreenshotHash);
+
+  const metadata = await sharp(image).metadata();
+  assert.equal(metadata.format, "png");
+  assert.equal(metadata.width, 1200);
+  assert.equal(metadata.height, 630);
+
+  const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let lightPixels = 0;
+  let darkPixels = 0;
+  let orangePixels = 0;
+
+  for (let offset = 0; offset < data.length; offset += info.channels) {
+    const [red, green, blue] = data.subarray(offset, offset + 3);
+    if (red >= 240 && green >= 240 && blue >= 236) lightPixels += 1;
+    if (red <= 48 && green <= 48 && blue <= 52) darkPixels += 1;
+    if (red >= 230 && green >= 70 && green <= 155 && blue <= 45) orangePixels += 1;
+  }
+
+  assert.ok(lightPixels > 300_000, "the social card should keep the site's light paper field");
+  assert.ok(darkPixels > 35_000, "the social card should contain substantial dark type and structure");
+  assert.ok(orangePixels > 5_000, "the social card should use the brand orange as an accent");
+});
+
+test("the Plans bug fix changes only the two misplaced Expedited Development descriptions", () => {
   assert.deepEqual(plans, [
     {
       title: "Regular Development Plan",
@@ -121,8 +225,8 @@ test("plans remain byte-for-byte equivalent to origin master", () => {
         ["Dedicated Team", "A team dedicated to your project for consistent progress."],
         ["Real-Time Communication", "Communicate with the team in real-time."],
         ["Custom Integrations", "Tailored integrations to meet your specific needs."],
-        ["Flexible Strategy Sessions", "Your requests are prioritized above others."],
-        ["Comprehensive Reporting", "Faster completion of tasks and deliverables."],
+        ["Flexible Strategy Sessions", "Sessions to align on strategy and goals, scheduled when you need them."],
+        ["Comprehensive Reporting", "Detailed reports on progress and deliverables."],
       ],
     },
   ]);

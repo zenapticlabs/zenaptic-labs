@@ -92,8 +92,12 @@ const socialImage = new URL(image, Astro.site);
 
       pauseMotion?.addEventListener("click", () => {
         const paused = document.body.classList.toggle("paused");
+        const label = paused ? "Resume motion" : "Pause motion";
         pauseMotion.setAttribute("aria-pressed", String(paused));
-        pauseMotion.textContent = paused ? "Resume motion" : "Pause motion";
+        pauseMotion.setAttribute("aria-label", label);
+        pauseMotion.setAttribute("title", label);
+        const icon = pauseMotion.querySelector("span");
+        if (icon) icon.textContent = paused ? "▶" : "Ⅱ";
       });
 
       const setDrawer = (open) => {

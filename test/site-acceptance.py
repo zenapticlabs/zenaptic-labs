@@ -20,6 +20,14 @@ SUPPORT = (
     "If your team re-types it, reconciles it, chases it or emails it every week, "
     "we build the tool that does it instead."
 )
+LANES = "Legal nurse services · School-based dental care · Pickup and delivery · Food plant compliance · Lighting retrofits"
+
+
+def visual_text(study: dict) -> list[str]:
+    visual = study["visual"]
+    if visual["type"] == "converge":
+        return [*visual["sources"], visual["target"]]
+    return visual["items"]
 
 
 def free_port() -> int:
@@ -155,8 +163,30 @@ class SiteAcceptance(unittest.TestCase):
             [link.get_attribute("href") for link in page.locator(".case-study-link").all()],
             [f"/case-studies/{study['slug']}" for study in CASE_STUDIES],
         )
-        self.assertEqual(page.locator(".case-study-screen img").count(), 4)
-        self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+        self.assertEqual(page.locator(".case-study-screen img, .retrolux-visual").count(), 0)
+        self.assertEqual(page.locator(".case-change-panel.case-study-panel").count(), 5)
+        self.assertEqual(
+            page.locator(".case-change-panel.case-study-panel").evaluate_all(
+                "panels => panels.map(panel => panel.dataset.visual)"
+            ),
+            [study["visual"]["type"] for study in CASE_STUDIES],
+        )
+        self.assertEqual(page.locator('.hero-lanes[href="#case-studies"]').count(), 1)
+        self.assertEqual(page.locator(".hero-lanes").inner_text(), LANES)
+        self.assertEqual(page.locator(".hero-note").count(), 0)
+        self.assertNotIn("MOTION LIVES HERE", body_text if 'body_text' in locals() else page.locator("body").inner_text())
+        self.assertEqual(page.locator("#pauseMotion").get_attribute("aria-label"), "Pause motion")
+        self.assertEqual(page.locator("#pauseMotion").inner_text(), "Ⅱ")
+
+        cards = page.locator(".case-study-card")
+        for index, study in enumerate(CASE_STUDIES):
+            self.assertEqual(
+                cards.nth(index).locator(".case-card-built li").all_text_contents(),
+                study["homepageBuilt"],
+            )
+        retrolux_text = cards.nth(4).inner_text()
+        self.assertEqual(retrolux_text.count("50%"), 1)
+
         result_groups = page.locator(".case-card-results")
         self.assertEqual(result_groups.count(), len(CASE_STUDIES))
         for index, study in enumerate(CASE_STUDIES):
@@ -199,21 +229,22 @@ class SiteAcceptance(unittest.TestCase):
             page.wait_for_function("document.fonts.status === 'loaded'")
 
             self.assertEqual(page.locator("main h1").count(), 1)
-            self.assertEqual(page.locator("main h1").inner_text(), study["outcome"])
+            self.assertEqual(page.locator("main h1").inner_text(), study["client"])
+            self.assertEqual(page.locator(".case-detail-outcome").inner_text(), study["outcome"])
+            self.assertEqual(page.locator(".case-detail-heading .case-industry").text_content(), study["industry"])
+            self.assertNotIn(study["client"].lower(), page.locator(".case-detail-heading .case-industry").text_content().lower())
             self.assertEqual(page.title(), f"{study['client']} case study | Zenaptic Labs")
             self.assertEqual(page.locator('meta[name="description"]').get_attribute("content"), study["outcome"])
             self.assertEqual(page.locator('meta[property="og:title"]').get_attribute("content"), f"{study['client']} case study | Zenaptic Labs")
             self.assertEqual(page.locator('meta[property="og:description"]').get_attribute("content"), study["outcome"])
             self.assertEqual(page.locator('meta[property="og:type"]').get_attribute("content"), "article")
-            expected_social_width = study["imageWidth"] or 1200
-            expected_social_height = study["imageHeight"] or 630
             self.assertEqual(
                 page.locator('meta[property="og:image:width"]').get_attribute("content"),
-                str(expected_social_width),
+                "1200",
             )
             self.assertEqual(
                 page.locator('meta[property="og:image:height"]').get_attribute("content"),
-                str(expected_social_height),
+                "630",
             )
             self.assertEqual(page.locator(".case-detail-built li").count(), len(study["built"]))
             self.assertEqual(page.locator(".case-detail-results .case-result").count(), len(study["results"]))
@@ -226,16 +257,19 @@ class SiteAcceptance(unittest.TestCase):
             else:
                 self.assertEqual(page.locator("#problem").count(), 0)
 
-            if study["image"]:
-                image = page.locator(".case-detail-visual img")
-                self.assertEqual(image.count(), 1)
-                self.assertEqual(image.get_attribute("src"), study["image"])
-                self.assertEqual(image.get_attribute("alt"), study["alt"])
-                if study["imageCaption"]:
-                    self.assertEqual(page.locator(".case-image-caption").inner_text(), study["imageCaption"])
-            else:
-                self.assertEqual(page.locator(".case-detail-visual img").count(), 0)
-                self.assertEqual(page.locator(".retrolux-visual").count(), 1)
+            panel = page.locator(".case-change-panel.case-detail-panel")
+            self.assertEqual(panel.count(), 1)
+            self.assertEqual(panel.get_attribute("data-visual"), study["visual"]["type"])
+            self.assertEqual(panel.locator("[data-visual-copy]").all_text_contents(), visual_text(study))
+            self.assertEqual(page.locator(".case-detail-hero .case-result").count(), 0)
+            hero_text = page.locator(".case-detail-hero").inner_text()
+            for result in study["results"]:
+                self.assertNotIn(result["big"], hero_text)
+
+            lines = page.locator(".case-detail-heading h1").evaluate(
+                "element => Math.ceil(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight))"
+            )
+            self.assertLessEqual(lines, 4, f"{study['slug']} hero ran to {lines} lines")
 
             if study["quote"]:
                 self.assertEqual(page.locator(".case-detail-quote blockquote").inner_text(), study["quote"]["text"])
@@ -244,7 +278,7 @@ class SiteAcceptance(unittest.TestCase):
                 self.assertEqual(page.locator(".case-detail-quote").count(), 0)
         context.close()
 
-    def test_retrolux_detail_visual_meets_contrast_floor_in_both_themes(self) -> None:
+    def test_designed_panels_meet_text_contrast_floor_in_both_themes(self) -> None:
         for theme in ("light", "dark"):
             for width, height in ((1440, 900), (390, 844)):
                 context, page = self.new_page(width, height)
@@ -253,7 +287,7 @@ class SiteAcceptance(unittest.TestCase):
                 )
                 page.goto(f"{self.base_url}/case-studies/retrolux", wait_until="networkidle")
 
-                ratios = page.locator(".case-detail-visual.retrolux-visual").evaluate(
+                ratios = page.locator(".case-change-panel").evaluate(
                     r"""panel => {
                       const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
                       const luminance = value => {
@@ -270,29 +304,31 @@ class SiteAcceptance(unittest.TestCase):
                         const darker = Math.min(luminance(foreground), luminance(background));
                         return (lighter + 0.05) / (darker + 0.05);
                       };
-                      const background = getComputedStyle(panel).backgroundColor;
-                      return {
-                        figure: contrast(
-                          getComputedStyle(panel.querySelector('.retrolux-visual-big')).color,
-                          background,
-                        ),
-                        caption: contrast(
-                          getComputedStyle(panel.querySelector('.retrolux-visual-copy > span:last-child')).color,
-                          background,
-                        ),
+                      const opaqueBackground = element => {
+                        let current = element;
+                        while (current) {
+                          const background = getComputedStyle(current).backgroundColor;
+                          const values = background.match(/[\d.]+/g)?.map(Number) || [];
+                          if (values.length === 3 || values[3] > 0) return background;
+                          current = current.parentElement;
+                        }
+                        return getComputedStyle(document.body).backgroundColor;
                       };
+                      return [...panel.querySelectorAll('[data-visual-copy]')].map(copy =>
+                        contrast(getComputedStyle(copy).color, opaqueBackground(copy))
+                      );
                     }"""
                 )
 
-                self.assertGreaterEqual(
-                    ratios["figure"],
-                    3,
-                    f"Retrolux figure failed large-text contrast in {theme} at {width}px",
-                )
-                self.assertGreaterEqual(
-                    ratios["caption"],
-                    4.5,
-                    f"Retrolux caption failed text contrast in {theme} at {width}px",
+                for ratio in ratios:
+                    self.assertGreaterEqual(
+                        ratio,
+                        4.5,
+                        f"Panel text failed contrast in {theme} at {width}px",
+                    )
+                self.assertEqual(
+                    page.evaluate("document.documentElement.scrollWidth - window.innerWidth"),
+                    0,
                 )
                 context.close()
 
@@ -305,6 +341,16 @@ class SiteAcceptance(unittest.TestCase):
                 0,
                 f"{path} overflowed at 390px",
             )
+            if path == "/":
+                layout = page.locator(".case-card-main").evaluate_all(
+                    """cards => cards.map(card => [...card.children].map(child => {
+                      const box = child.getBoundingClientRect();
+                      return { width: box.width, top: box.top, bottom: box.bottom };
+                    }))"""
+                )
+                for card in layout:
+                    self.assertTrue(all(column["width"] >= 250 for column in card))
+                    self.assertTrue(all(card[index]["bottom"] <= card[index + 1]["top"] for index in range(len(card) - 1)))
 
         page.goto(self.base_url, wait_until="networkidle")
         page.locator("#themeToggle").click()
@@ -319,8 +365,14 @@ class SiteAcceptance(unittest.TestCase):
 
         node = page.locator(".node")
         self.assertEqual(node.evaluate("element => getComputedStyle(element).animationPlayState"), "running")
-        page.locator("#pauseMotion").click()
+        page.locator(".brand").focus()
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement?.id"), "pauseMotion")
+        self.assertEqual(page.locator("#pauseMotion").evaluate("element => getComputedStyle(element).outlineStyle"), "solid")
+        page.keyboard.press("Enter")
         self.assertEqual(page.locator("#pauseMotion").get_attribute("aria-pressed"), "true")
+        self.assertEqual(page.locator("#pauseMotion").get_attribute("aria-label"), "Resume motion")
+        self.assertEqual(page.locator("#pauseMotion").inner_text(), "▶")
         self.assertEqual(node.evaluate("element => getComputedStyle(element).animationPlayState"), "paused")
 
         page.locator("#menuToggle").click()
@@ -337,6 +389,18 @@ class SiteAcceptance(unittest.TestCase):
             "none",
         )
         reduced_context.close()
+
+    def test_public_routes_have_no_console_or_page_errors(self) -> None:
+        context, page = self.new_page()
+        errors: list[str] = []
+        page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        paths = ["/", "/privacy", "/terms"] + [f"/case-studies/{study['slug']}" for study in CASE_STUDIES]
+        for path in paths:
+            page.goto(self.base_url + path, wait_until="networkidle")
+        self.assertEqual(errors, [])
+        context.close()
 
     def test_contact_form_keeps_validation_and_backend_contract_without_email(self) -> None:
         context, page = self.new_page()
@@ -407,6 +471,9 @@ class SiteAcceptance(unittest.TestCase):
             "Flexible Strategy Sessions",
             "Comprehensive Reporting",
         ])
+        expedited = page.locator(".plan").nth(1).locator("details")
+        self.assertEqual(expedited.nth(5).locator("p").text_content(), "Sessions to align on strategy and goals, scheduled when you need them.")
+        self.assertEqual(expedited.nth(6).locator("p").text_content(), "Detailed reports on progress and deliverables.")
 
         for path, heading, marker in (
             ("/privacy", "Privacy Policy", "This Privacy Policy describes Our policies and procedures"),
