@@ -23,8 +23,8 @@ export const plans = [
       ["Dedicated Team", "A team dedicated to your project for consistent progress."],
       ["Real-Time Communication", "Communicate with the team in real-time."],
       ["Custom Integrations", "Tailored integrations to meet your specific needs."],
-      ["Flexible Strategy Sessions", "Your requests are prioritized above others."],
-      ["Comprehensive Reporting", "Faster completion of tasks and deliverables."],
+      ["Flexible Strategy Sessions", "Sessions to align on strategy and goals, scheduled when you need them."],
+      ["Comprehensive Reporting", "Detailed reports on progress and deliverables."],
     ],
   },
 ];

@@ -24,14 +24,19 @@
     "problem": "The team did the work in their case system, then re-typed statuses, call counts and appointments into a spreadsheet dashboard maintained by hand. Reporting reached clients as hand-picked report links, with per-user licences on the priced path. Refresh ran on a fixed schedule, eight times a day, nudged by hand before a client could be told the numbers were current. Changing who could see what — a new firm, a new field, a new layout — was a request to an engineer.",
     "now": "The hand-kept dashboard is retired. Reporting builds itself from the case system's hourly exports and refreshes when new data lands, with nothing scheduled and nothing nudged by hand. Law firms and marketing vendors sign in to a portal that shows each of them only their own leads, with no Power BI licence. Their own staff grant access, publish dashboard changes and pull filtered exports themselves.",
     "quote": null,
-    "image": null,
-    "imageCaption": null,
-    "alt": null,
-    "imageWidth": null,
-    "imageHeight": null,
-    "change": {
-      "before": "spreadsheet dashboard maintained by hand",
-      "after": "Reporting builds itself from the case system's hourly exports"
+    "homepageBuilt": [
+      "A client portal with secure sign-in for law firms and marketing vendors",
+      "Each client sees only its own leads",
+      "Reports built from the case system's hourly exports",
+      "Client staff can invite people, change access or cut it off",
+      "Clients edit dashboards and export filtered data without a licence per editor"
+    ],
+    "visual": {
+      "type": "comparison",
+      "items": [
+        "spreadsheet dashboard maintained by hand",
+        "Reporting builds itself from the case system's hourly exports"
+      ]
     }
   },
   {
@@ -63,14 +68,20 @@
       "by": "Program staff",
       "context": "On the consent-expiry alert"
     },
-    "image": null,
-    "imageCaption": null,
-    "alt": null,
-    "imageWidth": null,
-    "imageHeight": null,
-    "change": {
-      "before": "one roster spreadsheet per school",
-      "after": "A district sends one roster workbook"
+    "homepageBuilt": [
+      "One district roster, reviewed and approved school by school",
+      "Verified Medicaid numbers cannot be overwritten",
+      "Claims are built from the exam chart and sent to the clearinghouse",
+      "Consent packets printed pre-filled and sorted by classroom",
+      "Year-end and district reports from the records the field team enters"
+    ],
+    "visual": {
+      "type": "steps",
+      "items": [
+        "A district sends one roster workbook",
+        "reviews it school by school",
+        "applies only the rows it accepts"
+      ]
     }
   },
   {
@@ -98,14 +109,21 @@
     "problem": "The owner adjusted the fuel rate by hand every week, and other rates lived as literals in the code. Drivers' paperwork came back to the office. Duplicate jobs arriving from drivers, the office and the dispatch pull went unseen, and the legacy invoice-sending feature had apparently never worked.",
     "now": "Drivers run the day from the phone: each scheduled stop, a status at every step, photos and a signature captured on site, and a new job raised from the roadside. The owner sets customer, driver and fuel rates on a screen with the date each one starts, and every job prices from the rate in force on the day the work was done. The same job can no longer be entered twice from the phone, the office or the dispatch feed, and the duplicates that slipped through earlier are grouped on one screen for a person to settle. Finishing an invoice now ends with sending it, and each attempt is written down with what the far end said.",
     "quote": null,
-    "image": null,
-    "imageCaption": null,
-    "alt": null,
-    "imageWidth": null,
-    "imageHeight": null,
-    "change": {
-      "before": "The owner adjusted the fuel rate by hand every week",
-      "after": "Drivers run the day from the phone"
+    "homepageBuilt": [
+      "iPhone and Android driver apps with task notifications",
+      "Drivers capture statuses, photos and signatures on site",
+      "The owner sets rates by the date they start",
+      "Duplicates are checked everywhere jobs are created, with one screen for old ones",
+      "Invoices are emailed, and every attempt records the reply"
+    ],
+    "visual": {
+      "type": "converge",
+      "sources": [
+        "phone",
+        "office",
+        "dispatch feed"
+      ],
+      "target": "duplicate bill-of-lading numbers are stopped at every creation path"
     }
   },
   {
@@ -133,14 +151,20 @@
     "problem": "Compliance in a food plant ran on paper binders and a person who remembers what is due. Documents were refiled into the wrong binder, and out-of-date revisions were handed to inspectors. Inside the product, the period a recurring record belonged to was computed differently in different places, so staff re-checked records the system miscounted.",
     "now": "Every recurring record knows which period it belongs to, resolved one way, on the server. The calendar shows what is due on a given day, and a daily email lists what is coming due and what is late for each company. Every document edit becomes a new version, the current revision is the one people see, and standard forms are cloned from a central library.",
     "quote": null,
-    "image": null,
-    "imageCaption": null,
-    "alt": null,
-    "imageWidth": null,
-    "imageHeight": null,
-    "change": {
-      "before": "paper binders and a person who remembers what is due",
-      "after": "Every document edit becomes a new version"
+    "homepageBuilt": [
+      "Every document edit becomes a new version",
+      "A shared form library for every facility",
+      "Recurring records stay tied to the right period",
+      "A calendar that shows what is due on a given day",
+      "A daily email of what is coming due and what is late"
+    ],
+    "visual": {
+      "type": "list",
+      "items": [
+        "The calendar shows what is due on a given day",
+        "a daily email lists what is coming due and what is late for each company",
+        "standard forms are cloned from a central library"
+      ]
     }
   },
   {
@@ -163,14 +187,19 @@
     "problem": null,
     "now": "An iPhone app records the lighting audit inside the building and syncs it to the proposal. The app manages proposals and syncs field data with the web app. Field data entry time is cut by half.",
     "quote": null,
-    "image": null,
-    "imageCaption": null,
-    "alt": null,
-    "imageWidth": null,
-    "imageHeight": null,
-    "change": {
-      "before": "field data entry",
-      "after": "Field data entry time is cut by half."
+    "homepageBuilt": [
+      "An iPhone app for lighting-retrofit field teams",
+      "Audit capture inside the building",
+      "Proposals managed in the app",
+      "Field data synced with the web app"
+    ],
+    "visual": {
+      "type": "flow",
+      "items": [
+        "Audit capture inside the building",
+        "Field data sync with the web app",
+        "Proposal management"
+      ]
     }
   }
 ]

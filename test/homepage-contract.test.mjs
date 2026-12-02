@@ -51,47 +51,101 @@ test("the approved figures and non-numeric result phrases remain exact", () => {
   );
 });
 
-test("the panel variant replaces screen media with fact-checked before and after fragments", () => {
+test("designed panels replace screen media with varied fact-checked compositions", () => {
   assert.deepEqual(
-    caseStudies.map(({ slug, image, imageCaption, alt, imageWidth, imageHeight }) => [
-      slug,
-      image,
-      imageCaption,
-      alt,
-      imageWidth,
-      imageHeight,
+    caseStudies.map((study) => [
+      study.slug,
+      ...["image", "imageCaption", "alt", "imageWidth", "imageHeight"].map((key) => Object.hasOwn(study, key)),
     ]),
-    expectedSlugs.map((slug) => [slug, null, null, null, null, null]),
+    expectedSlugs.map((slug) => [slug, false, false, false, false, false]),
   );
 
   assert.deepEqual(
-    caseStudies.map(({ slug, change }) => [slug, change]),
+    caseStudies.map(({ slug, visual }) => [slug, visual]),
     [
       ["aperio", {
-        before: "spreadsheet dashboard maintained by hand",
-        after: "Reporting builds itself from the case system's hourly exports",
+        type: "comparison",
+        items: [
+          "spreadsheet dashboard maintained by hand",
+          "Reporting builds itself from the case system's hourly exports",
+        ],
       }],
       ["dentalcaravan", {
-        before: "one roster spreadsheet per school",
-        after: "A district sends one roster workbook",
+        type: "steps",
+        items: [
+          "A district sends one roster workbook",
+          "reviews it school by school",
+          "applies only the rows it accepts",
+        ],
       }],
       ["tlc", {
-        before: "The owner adjusted the fuel rate by hand every week",
-        after: "Drivers run the day from the phone",
+        type: "converge",
+        sources: ["phone", "office", "dispatch feed"],
+        target: "duplicate bill-of-lading numbers are stopped at every creation path",
       }],
       ["zorrodms", {
-        before: "paper binders and a person who remembers what is due",
-        after: "Every document edit becomes a new version",
+        type: "list",
+        items: [
+          "The calendar shows what is due on a given day",
+          "a daily email lists what is coming due and what is late for each company",
+          "standard forms are cloned from a central library",
+        ],
       }],
       ["retrolux", {
-        before: "field data entry",
-        after: "Field data entry time is cut by half.",
+        type: "flow",
+        items: [
+          "Audit capture inside the building",
+          "Field data sync with the web app",
+          "Proposal management",
+        ],
       }],
     ],
   );
 
   const mediaDir = new URL("../public/assets/case-studies/", import.meta.url);
   assert.equal(existsSync(mediaDir), false);
+});
+
+test("homepage built lists use the approved plain-English copy while detail copy stays concrete", () => {
+  assert.deepEqual(
+    caseStudies.map(({ slug, homepageBuilt }) => [slug, homepageBuilt]),
+    [
+      ["aperio", [
+        "A client portal with secure sign-in for law firms and marketing vendors",
+        "Each client sees only its own leads",
+        "Reports built from the case system's hourly exports",
+        "Client staff can invite people, change access or cut it off",
+        "Clients edit dashboards and export filtered data without a licence per editor",
+      ]],
+      ["dentalcaravan", [
+        "One district roster, reviewed and approved school by school",
+        "Verified Medicaid numbers cannot be overwritten",
+        "Claims are built from the exam chart and sent to the clearinghouse",
+        "Consent packets printed pre-filled and sorted by classroom",
+        "Year-end and district reports from the records the field team enters",
+      ]],
+      ["tlc", [
+        "iPhone and Android driver apps with task notifications",
+        "Drivers capture statuses, photos and signatures on site",
+        "The owner sets rates by the date they start",
+        "Duplicates are checked everywhere jobs are created, with one screen for old ones",
+        "Invoices are emailed, and every attempt records the reply",
+      ]],
+      ["zorrodms", [
+        "Every document edit becomes a new version",
+        "A shared form library for every facility",
+        "Recurring records stay tied to the right period",
+        "A calendar that shows what is due on a given day",
+        "A daily email of what is coming due and what is late",
+      ]],
+      ["retrolux", [
+        "An iPhone app for lighting-retrofit field teams",
+        "Audit capture inside the building",
+        "Proposals managed in the app",
+        "Field data synced with the web app",
+      ]],
+    ],
+  );
 });
 
 test("retired showcase components and data are deleted", () => {
@@ -114,7 +168,7 @@ test("the sitemap omits the permanently redirected Service route", () => {
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/case-studies/aperio/"), true);
 });
 
-test("plans remain byte-for-byte equivalent to origin master", () => {
+test("the Plans bug fix changes only the two misplaced Expedited Development descriptions", () => {
   assert.deepEqual(plans, [
     {
       title: "Regular Development Plan",
@@ -140,8 +194,8 @@ test("plans remain byte-for-byte equivalent to origin master", () => {
         ["Dedicated Team", "A team dedicated to your project for consistent progress."],
         ["Real-Time Communication", "Communicate with the team in real-time."],
         ["Custom Integrations", "Tailored integrations to meet your specific needs."],
-        ["Flexible Strategy Sessions", "Your requests are prioritized above others."],
-        ["Comprehensive Reporting", "Faster completion of tasks and deliverables."],
+        ["Flexible Strategy Sessions", "Sessions to align on strategy and goals, scheduled when you need them."],
+        ["Comprehensive Reporting", "Detailed reports on progress and deliverables."],
       ],
     },
   ]);

@@ -1,34 +1,70 @@
 ---
 const { study, detail = false } = Astro.props;
+const visual = study.visual;
 const visualClass = detail ? "case-detail-panel" : "case-study-panel";
 ---
 
 <div
-  class:list={[visualClass, "case-change-panel"]}
+  class:list={[visualClass, "case-change-panel", `case-visual-${visual.type}`]}
+  data-visual={visual.type}
   role="group"
-  aria-label={`${study.client} before and after`}
+  aria-label={`${study.client} workflow change`}
 >
-  <div class="change-panel-grid">
-    <div class="change-state change-state-before">
-      <span class="change-state-label mono">BEFORE</span>
-      <p>{study.change.before}</p>
-      <span class="change-state-node" aria-hidden="true"></span>
+  {visual.type === "comparison" && (
+    <div class="visual-comparison">
+      {visual.items.map((item, index) => (
+        <div class="visual-compare-state">
+          <span class="visual-index mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <p data-visual-copy>{item}</p>
+        </div>
+      ))}
+      <span class="visual-comparison-arrow" aria-hidden="true">→</span>
     </div>
+  )}
 
-    <div class="change-panel-wire" aria-hidden="true">
-      <svg viewBox="0 0 140 90" preserveAspectRatio="xMidYMid meet">
-        <path d="M8 45H48V20H88V70H132"></path>
-        <rect x="4" y="41" width="8" height="8" rx="2"></rect>
-        <rect x="44" y="16" width="8" height="8" rx="2"></rect>
-        <rect x="84" y="66" width="8" height="8" rx="2"></rect>
-        <rect x="128" y="66" width="8" height="8" rx="2"></rect>
-      </svg>
-    </div>
+  {visual.type === "steps" && (
+    <ol class="visual-steps">
+      {visual.items.map((item, index) => (
+        <li>
+          <span class="visual-step-number mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <p data-visual-copy>{item}</p>
+        </li>
+      ))}
+    </ol>
+  )}
 
-    <div class="change-state change-state-after">
-      <span class="change-state-label mono">AFTER</span>
-      <p>{study.change.after}</p>
-      <span class="change-state-node" aria-hidden="true"></span>
+  {visual.type === "converge" && (
+    <div class="visual-converge">
+      <div class="visual-converge-sources">
+        {visual.sources.map((source) => <span data-visual-copy>{source}</span>)}
+      </div>
+      <div class="visual-converge-lines" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="visual-converge-target" data-visual-copy>{visual.target}</p>
     </div>
-  </div>
+  )}
+
+  {visual.type === "list" && (
+    <ol class="visual-list">
+      {visual.items.map((item, index) => (
+        <li>
+          <span class="visual-list-marker mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <p data-visual-copy>{item}</p>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  {visual.type === "flow" && (
+    <ol class="visual-flow">
+      {visual.items.map((item, index) => (
+        <li>
+          <span class="visual-flow-node" aria-hidden="true"></span>
+          <p data-visual-copy>{item}</p>
+          {index < visual.items.length - 1 && <span class="visual-flow-arrow" aria-hidden="true">→</span>}
+        </li>
+      ))}
+    </ol>
+  )}
 </div>

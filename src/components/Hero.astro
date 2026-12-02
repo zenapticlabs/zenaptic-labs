@@ -1,3 +1,9 @@
+---
+import caseStudies from "../data/caseStudies.json";
+
+const industries = caseStudies.map((study) => study.industry).join(" · ");
+---
+
 <section class="hero" id="top" aria-labelledby="hero-heading">
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="wire-stage" aria-hidden="true">
@@ -22,7 +28,7 @@
         <a class="button button-primary" href="#case-studies">See the work ↓</a>
         <a class="button button-secondary" href="#contact">Tell us what your team still does by hand ↗</a>
       </div>
+      <a class="hero-lanes mono" href="#case-studies">{industries}</a>
     </div>
-    <aside class="hero-note mono">MOTION LIVES HERE.<br />EVERYTHING ELSE WAITS.</aside>
   </div>
 </section>
