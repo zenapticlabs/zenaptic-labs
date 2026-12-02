@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+
+import sharp from "sharp";
 
 import { plans } from "../src/data/plans.js";
 import { includeInSitemap } from "../astro.config.mjs";
@@ -166,6 +169,34 @@ test("the sitemap omits the permanently redirected Service route", () => {
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/service"), false);
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/privacy/"), true);
   assert.equal(includeInSitemap("https://www.zenapticlabs.com/case-studies/aperio/"), true);
+});
+
+test("the shared social image is a designed card, not the retired homepage screenshot", async () => {
+  const image = readFileSync(new URL("../public/assets/og-home.png", import.meta.url));
+  const staleScreenshotHash = "0d90b9a1358283c7150284a6a0ddaf70a766004770a5644e67972185745bb65c";
+
+  assert.notEqual(createHash("sha256").update(image).digest("hex"), staleScreenshotHash);
+
+  const metadata = await sharp(image).metadata();
+  assert.equal(metadata.format, "png");
+  assert.equal(metadata.width, 1200);
+  assert.equal(metadata.height, 630);
+
+  const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let lightPixels = 0;
+  let darkPixels = 0;
+  let orangePixels = 0;
+
+  for (let offset = 0; offset < data.length; offset += info.channels) {
+    const [red, green, blue] = data.subarray(offset, offset + 3);
+    if (red >= 240 && green >= 240 && blue >= 236) lightPixels += 1;
+    if (red <= 48 && green <= 48 && blue <= 52) darkPixels += 1;
+    if (red >= 230 && green >= 70 && green <= 155 && blue <= 45) orangePixels += 1;
+  }
+
+  assert.ok(lightPixels > 300_000, "the social card should keep the site's light paper field");
+  assert.ok(darkPixels > 35_000, "the social card should contain substantial dark type and structure");
+  assert.ok(orangePixels > 5_000, "the social card should use the brand orange as an accent");
 });
 
 test("the Plans bug fix changes only the two misplaced Expedited Development descriptions", () => {
