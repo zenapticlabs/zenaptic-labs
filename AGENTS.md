@@ -44,7 +44,10 @@ never enter the repo.
   the honest synthetic/test/staging captions and use solid-bar redactions, never blur.
 - `/Service` is permanently superseded and returns a 301 redirect to `/`; do not restore a second
   service-detail surface.
-- The contact form is the public contact channel. It posts the existing payload to `src/pages/api/route.js`;
+- Published business facts (Sung, 2026-12-01): a typical project is from $10K and about 4 weeks (Plans
+  price note); public email admin@zenapticlabs.com and location Monona, Wisconsin (contact section and
+  footer). No founder photo or team claims are added; real product screenshots are not required.
+- The contact form is the main contact channel, with admin@zenapticlabs.com as the direct alternative. It posts the existing payload to `src/pages/api/route.js`;
   browser tests intercept that request and must never exercise real SMTP.
 - Urbanist and IBM Plex Mono are self-hosted under `public/fonts/` with their OFL license files. Do not
   add third-party font requests.

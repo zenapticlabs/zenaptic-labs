@@ -227,6 +227,9 @@
     .contact-aside { position:sticky; top:20px; }
     .contact-aside .heading { max-width:11ch; }
     .contact-aside .slot { margin-top:27px; }
+    .contact-direct { margin:22px 0 0; color:var(--muted); font-size:17px; line-height:1.5; }
+    .contact-direct a { color:var(--strong); font-weight:680; text-decoration:underline; text-underline-offset:3px; }
+    .contact-place { margin:8px 0 0; color:var(--muted); font-size:12px; letter-spacing:.08em; }
     form { padding:28px; border:1px solid var(--rule); border-radius:var(--radius); background:var(--raised); }
     .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .field { display:grid; gap:7px; margin-bottom:17px; }
