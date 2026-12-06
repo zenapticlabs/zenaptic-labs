@@ -26,7 +26,7 @@ never enter the repo.
 ## Homepage and case-study structure
 
 - `src/pages/index.astro` composes the reviewed homepage in this order: hero, five case studies,
-  handoff patterns, process, founder, plans, and contact form. Section components live in
+  handoff patterns, process (which carries the one "who does the work" line), plans, and contact form. Section components live in
   `src/components/`; shared site chrome is `SiteHeader.astro` / `SiteFooter.astro` through
   `src/layouts/Layout.astro`.
 - `src/data/caseStudies.json` is the single content source for the homepage cards and the five static
@@ -46,7 +46,7 @@ never enter the repo.
   service-detail surface.
 - Published business facts (Sung, 2026-12-01): a typical project is from $10K and about 4 weeks (Plans
   price note); public email admin@zenapticlabs.com and location Monona, Wisconsin (contact section and
-  footer). No founder photo or team claims are added; real product screenshots are not required.
+  footer). No founder section, photo, monogram or team claims (Sung, 2026-12-01); the process section carries the line "You work directly with the engineers building it, led by an engineer with 10+ years, including work for Microsoft and AWS." Real product screenshots are not required.
 - The contact form is the main contact channel, with admin@zenapticlabs.com as the direct alternative. It posts the existing payload to `src/pages/api/route.js`;
   browser tests intercept that request and must never exercise real SMTP.
 - Urbanist and IBM Plex Mono are self-hosted under `public/fonts/` with their OFL license files. Do not

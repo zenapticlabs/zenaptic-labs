@@ -211,8 +211,8 @@ class SiteAcceptance(unittest.TestCase):
             self.assertNotIn(removed.lower(), body_text.lower())
         self.assertNotIn("37 duplicate", body_text)
 
-        self.assertEqual(page.locator(".founder-name").inner_text(), "Sung-Hyun Kang")
-        self.assertIn("including work for Microsoft and AWS", page.locator("#founder").inner_text())
+        self.assertEqual(page.locator("#founder").count(), 0)
+        self.assertIn("led by an engineer with 10+ years, including work for Microsoft and AWS", page.locator("#process").inner_text())
 
         for banned in ("EMPTY SLOT", "pending Sung", "to be supplied", "Working address goes here", "PUBLIC COPY PENDING"):
             self.assertNotIn(banned.lower(), body_text.lower())
