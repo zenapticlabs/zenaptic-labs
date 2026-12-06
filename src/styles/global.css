@@ -194,11 +194,11 @@
     .process-grid { display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:46px; }
     .process-copy { max-width:63ch; padding-top:24px; border-top:1px solid var(--rule); }
     .process-copy p { margin:0; color:var(--muted); font-size:18px; line-height:1.57; }
+    .process-copy .process-who { margin-top:18px; color:var(--strong); }
     .icon-cluster { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-items:center; padding:18px; border:1px solid var(--rule); border-radius:var(--radius); background:var(--raised); }
     .icon-cluster img { width:100%; max-width:112px; margin:auto; }
 
-    /* Founder, plans, contact */
-    .founder-grid { display:grid; grid-template-columns:minmax(250px,.85fr) minmax(0,1.35fr); gap:48px; align-items:stretch; margin-top:46px; }
+    /* Plans, contact */
     .reserved-seat { position:relative; display:flex; min-height:414px; align-items:end; overflow:hidden; padding:24px; border:1px dashed var(--orange-text); border-radius:var(--radius); background:url('/assets/digitalbgbig-light.svg') center / cover; }
     [data-theme="dark"] .reserved-seat { background-image:url('/assets/digitalbgbig-dark.svg'); border-color:var(--orange); }
     .reserved-seat::before { position:absolute; inset:18px; border:1px solid color-mix(in srgb,var(--paper) 72%,transparent); border-radius:12px; content:""; }
@@ -207,8 +207,6 @@
     .crop::before { top:0; left:0; border-top:1px solid; border-left:1px solid; }
     .crop::after { right:0; bottom:0; border-right:1px solid; border-bottom:1px solid; }
     .seat-tag { position:relative; padding:7px 8px; border-radius:4px; background:var(--paper); color:var(--ink); }
-    .founder-copy { display:flex; flex-direction:column; justify-content:space-between; padding-top:24px; border-top:1px solid var(--rule); }
-    .founder-copy > p { max-width:44ch; margin:0; color:var(--muted); font-size:20px; }
     .slot-stack { display:grid; gap:11px; margin-top:28px; }
     .plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:45px; }
     .price-note { margin:10px 0 -22px; color:var(--muted); }
@@ -267,7 +265,7 @@
       .case-detail-hero-grid { gap:50px; }
       .case-detail-visual { width:min(100%,820px); }
       .case-detail-text-grid > p { margin-top:0; }
-      .process-grid,.founder-grid { grid-template-columns:1fr; }
+      .process-grid { grid-template-columns:1fr; }
       .case-detail-close-grid { align-items:start; }
       .case-detail-close .button { justify-self:start; }
       .contact-aside { position:static; }
@@ -358,46 +356,6 @@ body { min-height:100%; }
 body.drawer-open { overflow:hidden; }
 .header-row { grid-template-columns:auto minmax(0,1fr) auto; }
 
-.founder-mark {
-  position:relative;
-  display:grid;
-  min-height:414px;
-  place-items:center;
-  overflow:hidden;
-  padding:24px;
-  border:1px solid var(--orange-text);
-  border-radius:var(--radius);
-  background:url('/assets/digitalbgbig-light.svg') center / cover;
-}
-[data-theme="dark"] .founder-mark {
-  background-image:url('/assets/digitalbgbig-dark.svg');
-  border-color:var(--orange);
-}
-.founder-mark::before {
-  position:absolute;
-  inset:18px;
-  border:1px solid color-mix(in srgb,var(--paper) 72%,transparent);
-  border-radius:12px;
-  content:"";
-}
-.founder-monogram {
-  position:relative;
-  color:var(--strong);
-  font-family:var(--font);
-  font-size:clamp(84px,12vw,164px);
-  font-weight:850;
-  line-height:.8;
-  letter-spacing:-.04em;
-}
-.founder-role { margin:0 0 12px; color:var(--orange-text); }
-.founder-name {
-  margin:0;
-  color:var(--strong);
-  font-size:clamp(34px,4.6vw,62px);
-  line-height:1;
-  letter-spacing:-.035em;
-}
-.founder-copy > div { padding-bottom:32px; }
 
 .contact-form { padding:28px; border:1px solid var(--rule); border-radius:var(--radius); background:var(--raised); }
 .optional { color:var(--muted); font-weight:500; }
@@ -450,7 +408,6 @@ body.drawer-open { overflow:hidden; }
 .legal-page .text-sm p { font-family:var(--mono); font-size:11px; letter-spacing:.04em; }
 
 @media (max-width:760px) {
-  .founder-mark { min-height:350px; }
   .contact-form { padding:20px; border-radius:12px; }
   .legal-page { width:calc(100% - 40px); padding:68px 0 80px; }
 }
